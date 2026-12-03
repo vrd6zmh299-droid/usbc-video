@@ -100,6 +100,45 @@ svg{display:block}
 .club{margin:14px 0 0;font-size:19px;font-weight:600;color:var(--gold)}
 .tagline{margin:8px 0 28px;font-size:17px;color:var(--text-dim);max-width:34em}
 .start-note{margin:14px 0 0;font-size:13.5px;color:var(--text-dim)}
+/* Library: the start screen splits into brand (left) and the coach's clips (right). */
+#start.has-lib{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,50%);grid-template-rows:minmax(0,1fr);column-gap:4vw;padding-top:calc(28px + var(--sat))}
+#start.has-lib .start-card{align-self:end}
+#start.has-lib .wordmark{font-size:clamp(92px,12.5vw,170px)}
+.library{
+  position:relative;align-self:stretch;display:flex;flex-direction:column;min-height:0;
+  padding:18px 18px 14px;border-radius:20px;background:rgba(18,41,79,.62);border:1px solid var(--hair);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lib-head h2{margin:0;font-size:20px;font-weight:700}
+.lib-usage{font-size:13px;color:var(--text-dim)}
+.crew-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -2px 12px;padding:2px}
+.crew-chips::-webkit-scrollbar{display:none}
+.crewchip{flex:none;min-height:36px;padding:0 14px;border-radius:18px;background:var(--navy-850);color:var(--text);font-weight:600;font-size:14px;border:1px solid var(--hair)}
+.crewchip[aria-pressed="true"]{background:var(--gold);color:var(--navy-950);border-color:var(--gold)}
+.lib-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:4px}
+.card{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--navy-800);text-align:left;border:1px solid var(--hair)}
+.card-open{display:flex;flex-direction:column;width:100%;text-align:left;border-radius:14px}
+.card-open:active{opacity:.85}
+.card-thumb{position:relative;aspect-ratio:16/10;background:var(--navy-950)}
+.card-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card-dur{position:absolute;right:6px;bottom:6px;padding:2px 7px;border-radius:7px;background:rgba(4,11,26,.8);font-size:12px;font-weight:650}
+.card-body{padding:9px 11px 11px;display:grid;gap:3px}
+.card-name{font-weight:650;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-dim);min-width:0}
+.crewtag{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 8px;border-radius:8px;background:rgba(232,185,35,.16);color:var(--gold);font-weight:650;font-size:12px}
+.card-del{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(4,11,26,.72);color:#fff;z-index:1}
+.card-del::after{content:"";position:absolute;inset:-4px}
+.card-del .ic{width:18px;height:18px}
+.lib-empty{margin:auto;color:var(--text-dim);text-align:center;padding:24px}
+@media (orientation:portrait) and (max-width:1000px){
+  #start.has-lib{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);row-gap:22px;padding-bottom:calc(110px + var(--sab))}
+  #start.has-lib .start-card{align-self:start}
+  #start.has-lib .tagline{margin-bottom:18px}
+}
+.field{display:grid;gap:6px;margin:0 0 14px;font-weight:600;font-size:14px;color:var(--text-dim)}
+.field input{height:46px;padding:0 12px;border-radius:11px;border:1px solid var(--hair);background:var(--navy-950);color:var(--text);font-size:16px;-webkit-user-select:text;user-select:text}
+.field input:focus{border-color:var(--gold)}
 .drop-hint{display:none}
 @media (hover:hover) and (pointer:fine){.drop-hint{display:inline}}
 #start.dragover{outline:3px dashed var(--gold);outline-offset:-14px}
@@ -133,7 +172,8 @@ svg{display:block}
 .ibtn.danger{color:var(--danger)}
 .titlewrap{display:flex;align-items:center;gap:2px;min-width:0}
 .title{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;font-weight:650;font-size:17px;min-width:0}
-.title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+.title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw}
+.title .crewtag{max-width:16vw}
 .title .ic{width:16px;height:16px;color:var(--text-dim);flex:none}
 .title-input{
   height:36px;width:min(46vw,360px);padding:0 10px;border-radius:9px;border:1.5px solid var(--gold);
@@ -346,8 +386,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     <p class="club">University of Surrey Boat Club</p>
     <p class="tagline">Go through a clip frame by frame and draw on the footage.</p>
     <button id="chooseBtn" class="btn btn-gold btn-xl">Choose video</button>
-    <p class="start-note">The video stays on this device.<span class="drop-hint"> You can also drop a file anywhere on this page.</span></p>
+    <p class="start-note">Videos stay on this device.<span class="drop-hint"> You can also drop a file anywhere on this page.</span></p>
   </div>
+  <section id="library" class="library" hidden aria-labelledby="libTitle">
+    <div class="lib-head"><h2 id="libTitle">Your clips</h2><span id="libUsage" class="lib-usage"></span></div>
+    <div id="crewChips" class="crew-chips" role="group" aria-label="Show clips for a crew"></div>
+    <div id="libGrid" class="lib-grid"></div>
+  </section>
   <input id="fileInput" type="file" accept="video/*,.mov,.mp4,.m4v,.3gp,.webm" hidden>
   <input id="jsonInput" type="file" accept="application/json,.json" hidden>
 </main>
@@ -357,9 +402,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <header class="topbar">
     <button class="ibtn" id="backBtn" aria-label="Back to start" title="Back"><svg class="ic"><use href="#i-back"/></svg></button>
     <div class="titlewrap">
-      <button id="titleBtn" class="title" aria-label="Rename clip" title="Rename"><span id="titleText">Clip</span><svg class="ic"><use href="#i-edit"/></svg></button>
-      <input id="titleInput" class="title-input" hidden maxlength="80" aria-label="Clip name" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="ibtn danger" id="binBtn" aria-label="Discard clip" title="Discard clip"><svg class="ic" style="width:21px;height:21px"><use href="#i-trash"/></svg></button>
+      <button id="titleBtn" class="title" aria-label="Edit clip name and crew" title="Name and crew"><span id="titleText">Clip</span><span id="crewText" class="crewtag" hidden></span><svg class="ic"><use href="#i-edit"/></svg></button>
+      <button class="ibtn danger" id="binBtn" aria-label="Delete clip" title="Delete clip"><svg class="ic" style="width:21px;height:21px"><use href="#i-trash"/></svg></button>
     </div>
     <div class="right">
       <button class="btn btn-ghost" id="exportBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-share"/></svg><span>Export</span></button>
@@ -455,6 +499,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <h2 id="cTitle"></h2><p id="cBody"></p>
   <div class="row"><button class="btn btn-ghost" id="cCancel">Cancel</button><button class="btn btn-gold" id="cOk">OK</button></div>
 </div></div>
+<div id="detailsModal" class="modal" hidden><form class="sheet" id="detailsForm" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <h2 id="dTitle">Clip details</h2>
+  <p>The crew groups clips in your library.</p>
+  <label class="field"><span>Name</span><input id="dName" maxlength="80" autocomplete="off" spellcheck="false"></label>
+  <label class="field"><span>Crew</span><input id="dCrew" maxlength="40" list="crewList" autocomplete="off" spellcheck="false" placeholder="For example W1 8+"></label>
+  <datalist id="crewList"></datalist>
+  <div class="row"><button type="button" class="btn btn-ghost" id="dCancel">Cancel</button><button type="submit" class="btn btn-gold">Save</button></div>
+</form></div>
 <div id="exportModal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xTitle">
   <h2 id="xTitle">Exporting video</h2>
   <canvas id="xCanvas" class="preview"></canvas>
@@ -510,6 +562,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
    `layers:[{ time, strokes }]` and pick the layer for the current time in
    renderInk(); nothing else in the pipeline needs to change.
 
+   CLIP LIBRARY (IndexedDB "usbc-video", on this device only)
+     clips : { id, name, crew, created, updated, duration, w, h, fps, size,
+               thumb (JPEG Blob), strokes, markers, seats }
+     media : id → the original video Blob
+   Opening a video adds it to the library; drawings and markers save
+   automatically while the clip is open.
+
    SECTIONS
      1 helpers   2 state   3 loading a clip   4 view (zoom/pan)   5 drawing
      6 pointer input   7 playback + frame stepping   8 filmstrip scrubber
@@ -555,8 +614,10 @@ const inkCtx = ink.getContext('2d'), liveCtx = live.getContext('2d'), stripCtx =
 let clip = null;            // { name, url, w, h, duration, fps, fpsKnown }
 const state = {
   drawMode: true, tool: 'pen', color: '#FF3B30', size: 4, fingerDraw: false, rate: 1,
-  strokes: [], history: [[]], hIndex: 0
+  strokes: [], history: [[]], hIndex: 0,
+  markers: [], seats: 8
 };
+function restoreMarkers(rec) { state.markers = rec && Array.isArray(rec.markers) ? rec.markers.slice() : []; state.seats = rec && rec.seats ? rec.seats : 8; }
 const view = { zoom: 1, panX: 0, panY: 0 };
 let stageW = 0, stageH = 0, stageLeft = 0, stageTop = 0, dpr = 1;
 const base = { w: 0, h: 0 };          // video size on screen at 100% zoom
@@ -623,56 +684,143 @@ function fixDuration(v) {
     try { v.currentTime = 1e101; } catch (e) { fin(); }
   });
 }
-async function openFile(file) {
-  if (!file) return;
-  setBusy('Preparing video…');
-  closeClip();
-  // Make the player visible before loading: Safari may not load a video inside a hidden element.
-  startEl.hidden = true; app.hidden = false; document.body.classList.add('in-app');
-  $('#titleText').textContent = stripExt(file.name) || 'Clip';
-  /* Safari on iPad can refuse a camera-roll clip handed over as a "video/quicktime"
-     blob (MEDIA_ERR_SRC_NOT_SUPPORTED) even though it plays the same bytes fine.
-     MOV and MP4 share the same container layout, so try, in order:
-       1. the file as it is
-       2. the same file labelled video/mp4
-       3. a full in-memory copy labelled video/mp4 (for picker files Safari cannot read in pieces) */
+/* ------------------------------------------------------- 3b clip library */
+const LIB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    let r; try { r = indexedDB.open('usbc-video', 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('clips')) d.createObjectStore('clips', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('media')) d.createObjectStore('media');
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+  }).catch(e => { dbp = null; throw e; }));
+  const run = async (store, mode, fn) => {
+    const d = await open();
+    return new Promise((res, rej) => {
+      let out; const tx = d.transaction(store, mode), r = fn(tx.objectStore(store));
+      if (r) r.onsuccess = () => { out = r.result; };
+      tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('abort'));
+    });
+  };
+  return {
+    list: () => run('clips', 'readonly', st => st.getAll()),
+    get: id => run('clips', 'readonly', st => st.get(id)),
+    put: rec => run('clips', 'readwrite', st => st.put(rec)),
+    media: id => run('media', 'readonly', st => st.get(id)),
+    putMedia: (id, blob) => run('media', 'readwrite', st => st.put(blob, id)),
+    del: async id => { await run('clips', 'readwrite', st => st.delete(id)); await run('media', 'readwrite', st => st.delete(id)); }
+  };
+})();
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function clipRecord() {
+  return { id: clip.id, name: clip.name, crew: clip.crew || '', created: clip.created, updated: Date.now(),
+    duration: clip.duration, w: clip.w, h: clip.h, fps: clip.fps, fpsKnown: clip.fpsKnown, size: clip.size, thumb: clip.thumb || null,
+    strokes: state.strokes, markers: state.markers, seats: state.seats };
+}
+let saveTimer = 0;
+function scheduleSave() { if (!clip || !clip.saved) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); }
+async function saveNow() {
+  clearTimeout(saveTimer);
+  if (!clip || !clip.saved) return;
+  try { await LIB.put(clipRecord()); } catch (e) { if (!clip.saveWarned) { clip.saveWarned = true; toast('Changes could not be saved on this iPad. Export your drawings to keep them.'); } }
+}
+async function makeThumb() {
+  try {
+    await waitSeek(); await nextFrame(); await nextFrame();
+    const W = 360, H = Math.round(W * clip.h / clip.w), c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').drawImage(video, 0, 0, W, H);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.78));
+  } catch (e) { return null; }
+}
+/* Keep a newly opened video in the library: the video itself, then its record. */
+async function addToLibrary(blob) {
+  const c = clip;
+  c.thumb = await makeThumb();
+  try {
+    await LIB.putMedia(c.id, blob);
+    if (clip !== c) return;
+    c.saved = true; await LIB.put(clipRecord());
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  } catch (e) {
+    if (clip === c) { c.saved = false; toast('This clip could not be kept in your library (not enough space). It works until you close it.'); }
+    try { await LIB.del(c.id); } catch (e2) {}
+  }
+}
+
+/* Safari on iPad can refuse a camera-roll clip handed over as a "video/quicktime"
+   blob (MEDIA_ERR_SRC_NOT_SUPPORTED) even though it plays the same bytes fine.
+   MOV and MP4 share the same container layout, so try, in order:
+     1. the blob as it is
+     2. the same bytes labelled video/mp4
+     3. a full in-memory copy labelled video/mp4 (for picker files Safari cannot read in pieces)
+   Resolves to the object URL that worked; rejects with the last error and .tried. */
+async function loadWithFallbacks(v, blob, onRetry) {
   const attempts = [
-    () => file,
-    () => file.slice(0, file.size, 'video/mp4'),
-    async () => new Blob([await file.arrayBuffer()], { type: 'video/mp4' })
+    () => blob,
+    () => blob.slice(0, blob.size, 'video/mp4'),
+    async () => new Blob([await blob.arrayBuffer()], { type: 'video/mp4' })
   ];
-  let url = null, lastErr = null, tried = 0;
+  let lastErr = null, tried = 0;
   for (const make of attempts) {
     tried++;
-    try {
-      const blob = await make();
-      url = URL.createObjectURL(blob);
-      await loadInto(video, url);
-      lastErr = null; break;
-    } catch (e) {
-      lastErr = e;
-      if (url) { URL.revokeObjectURL(url); url = null; }
-      video.removeAttribute('src'); video.load();
-      if (tried < attempts.length) setBusy('Trying another way to open this video…');
+    let url = null;
+    try { url = URL.createObjectURL(await make()); await loadInto(v, url); return url; }
+    catch (e) {
+      lastErr = e; if (url) URL.revokeObjectURL(url);
+      v.removeAttribute('src'); v.load();
+      if (tried < attempts.length && onRetry) onRetry();
     }
   }
+  if (lastErr) lastErr.tried = tried;
+  throw lastErr || new Error('load');
+}
+function openFile(file) { if (file) openClip(file, null); }
+async function openFromLibrary(id) {
+  let rec, blob;
+  try { rec = await LIB.get(id); blob = rec && await LIB.media(id); } catch (e) {}
+  if (!rec || !blob) {
+    toast('This clip is no longer stored on this iPad. Add it again from Photos.');
+    try { await LIB.del(id); } catch (e) {}
+    renderLibrary(); return;
+  }
+  openClip(blob, rec);
+}
+async function openClip(blob, rec) {
+  setBusy('Preparing video…');
+  closeClip();
+  const name = rec ? rec.name : (stripExt(blob.name) || 'Clip');
+  // Make the player visible before loading: Safari may not load a video inside a hidden element.
+  startEl.hidden = true; app.hidden = false; document.body.classList.add('in-app');
+  $('#titleText').textContent = name;
+  let url = null;
   try {
-    if (lastErr) throw lastErr;
+    url = await loadWithFallbacks(video, blob, () => setBusy('Trying another way to open this video…'));
     let duration = video.duration;
     if (!isFinite(duration)) duration = await fixDuration(video);
     if (!video.videoWidth || !(duration > 0)) throw new Error('novideo');
-    clip = { name: stripExt(file.name) || 'Clip', url, w: video.videoWidth, h: video.videoHeight, duration, fps: 30, fpsKnown: false };
+    clip = { id: rec ? rec.id : newId(), name, crew: rec ? rec.crew || '' : '', created: rec ? rec.created : Date.now(),
+      url, w: video.videoWidth, h: video.videoHeight, duration, size: blob.size,
+      fps: rec && rec.fpsKnown ? rec.fps : 30, fpsKnown: !!(rec && rec.fpsKnown), saved: !!rec, thumb: rec ? rec.thumb : null };
   } catch (err) {
     if (url) URL.revokeObjectURL(url); video.removeAttribute('src'); video.load(); setBusy(null);
     app.hidden = true; startEl.hidden = false; document.body.classList.remove('in-app');
-    const kind = file.type || 'unknown type', mb = (file.size / 1048576).toFixed(1);
+    const kind = blob.type || 'unknown type', mb = (blob.size / 1048576).toFixed(1), tried = (err && err.tried) || 1;
     const why = err && err.code === 4 ? 'Safari cannot decode this format' : err && err.code ? 'the browser reported error ' + err.code : 'it did not finish loading';
     toast(`This video could not be opened: ${why} (${kind}, ${mb} MB, ${tried} ways tried).`);
     return;
   }
   document.title = clip.name + ' · USBC Video Analysis';
   $('#tDur').textContent = fmtTime(clip.duration);
+  updateTitle();
   resetAnnotations();
+  if (rec) {
+    const list = (rec.strokes || []).map(sanitizeStroke).filter(Boolean);
+    state.strokes = list; state.history = [list]; state.hIndex = 0;
+    restoreMarkers(rec);
+    afterStrokesChange(true);
+  }
   view.zoom = 1; view.panX = view.panY = 0;
   layout(); setupStrip();
   video.defaultPlaybackRate = video.playbackRate = state.rate;
@@ -680,21 +828,81 @@ async function openFile(file) {
   updatePlayUI(); updateToolbar();
   $('#toast').classList.remove('show');
   setBusy(null);
+  if (!rec) addToLibrary(blob);
 
   // Background: measure the frame rate, then build filmstrip thumbnails.
   const tk = ++auxToken;
   (async () => {
     try { await loadInto(aux, url); } catch (e) { return; }
     if (tk !== auxToken) return;
-    const f = await probeFps(tk);
-    if (tk !== auxToken) return;
-    if (f) { clip.fps = f; clip.fpsKnown = true; setupStrip(); logical = timeOfFrame(frameOf(logical)); invalidate('time'); }
+    if (!clip.fpsKnown) {
+      const f = await probeFps(tk);
+      if (tk !== auxToken) return;
+      if (f) { clip.fps = f; clip.fpsKnown = true; setupStrip(); logical = timeOfFrame(frameOf(logical)); invalidate('time'); scheduleSave(); }
+    }
     await buildThumbs(tk);
   })();
+}
+function updateTitle() {
+  if (!clip) return;
+  $('#titleText').textContent = clip.name;
+  const ct = $('#crewText'); ct.textContent = clip.crew || ''; ct.hidden = !clip.crew;
+  document.title = clip.name + ' · USBC Video Analysis';
+}
+
+/* ---- library screen ---- */
+let libCrew = '', libUrls = [];
+async function renderLibrary() {
+  let list = [];
+  try { list = await LIB.list(); } catch (e) {}
+  list.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  for (const u of libUrls) URL.revokeObjectURL(u); libUrls = [];
+  const crews = [...new Set(list.map(r => r.crew).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (libCrew && !crews.includes(libCrew)) libCrew = '';
+  const lib = $('#library'), grid = $('#libGrid'), chips = $('#crewChips');
+  lib.hidden = !list.length; startEl.classList.toggle('has-lib', list.length > 0);
+  $('#crewList').replaceChildren(...crews.map(c => { const o = document.createElement('option'); o.value = c; return o; }));
+  chips.hidden = crews.length === 0;
+  chips.replaceChildren(...['', ...crews].map(c => {
+    const b = document.createElement('button'); b.className = 'crewchip'; b.textContent = c || 'All crews';
+    b.setAttribute('aria-pressed', String(c === libCrew)); b.onclick = () => { libCrew = c; renderLibrary(); };
+    return b;
+  }));
+  const shown = list.filter(r => !libCrew || r.crew === libCrew);
+  grid.replaceChildren(...shown.map(r => {
+    const card = document.createElement('div'); card.className = 'card'; card.dataset.id = r.id;
+    const open = document.createElement('button'); open.className = 'card-open';
+    open.setAttribute('aria-label', 'Open ' + r.name);
+    const th = document.createElement('div'); th.className = 'card-thumb';
+    if (r.thumb) { const img = document.createElement('img'); const u = URL.createObjectURL(r.thumb); libUrls.push(u); img.src = u; img.alt = ''; th.appendChild(img); }
+    const dur = document.createElement('span'); dur.className = 'card-dur tc'; dur.textContent = fmtTime(r.duration).replace(/\.\d+$/, ''); th.appendChild(dur);
+    const body = document.createElement('div'); body.className = 'card-body';
+    const nm = document.createElement('span'); nm.className = 'card-name'; nm.textContent = r.name;
+    const meta = document.createElement('span'); meta.className = 'card-meta';
+    if (r.crew) { const ct = document.createElement('span'); ct.className = 'crewtag'; ct.textContent = r.crew; meta.appendChild(ct); }
+    const when = document.createElement('span'); when.textContent = new Date(r.created || r.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); meta.appendChild(when);
+    body.append(nm, meta); open.append(th, body);
+    open.onclick = () => openFromLibrary(r.id);
+    const del = document.createElement('button'); del.className = 'card-del'; del.setAttribute('aria-label', 'Delete ' + r.name);
+    del.innerHTML = '<svg class="ic"><use href="#i-trash"/></svg>';
+    del.onclick = async ev => {
+      ev.stopPropagation();
+      if (await confirmDialog({ title: 'Delete this clip?', body: 'It is removed from this app with its drawings and markers. The original stays in Photos.', ok: 'Delete clip', danger: true })) {
+        try { await LIB.del(r.id); } catch (e) {} renderLibrary();
+      }
+    };
+    card.append(open, del);
+    return card;
+  }));
+  try {
+    const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    $('#libUsage').textContent = est && est.usage ? `${shown.length} clip${shown.length === 1 ? '' : 's'}, ${(est.usage / 1048576).toFixed(0)} MB used` : `${shown.length} clip${shown.length === 1 ? '' : 's'}`;
+  } catch (e) { $('#libUsage').textContent = ''; }
 }
 function closeClip() {
   auxToken++;
   if (!clip) return;
+  if (clip.saved) saveNow();
   try { video.pause(); } catch (e) {}
   inertia.active = false; scrub.active = false; draw = null; pendingAngle = null;
   video.removeAttribute('src'); video.load();
@@ -705,6 +913,7 @@ function closeClip() {
   app.hidden = true; startEl.hidden = false; document.body.classList.remove('in-app');
   document.title = 'USBC Video Analysis';
   closePops();
+  renderLibrary();
 }
 /* Frame rate: play the hidden helper video slowly for a moment and read the
    presentation timestamps of consecutive frames (requestVideoFrameCallback). */
@@ -889,12 +1098,13 @@ function undo() {
   if (state.hIndex > 0) { state.hIndex--; state.strokes = state.history[state.hIndex]; afterStrokesChange(); }
 }
 function redo() { if (state.hIndex < state.history.length - 1) { state.hIndex++; state.strokes = state.history[state.hIndex]; afterStrokesChange(); } }
-function afterStrokesChange() {
+function afterStrokesChange(noSave) {
+  if (noSave !== true) scheduleSave();
   $('#undoBtn').disabled = state.hIndex === 0; $('#redoBtn').disabled = state.hIndex >= state.history.length - 1;
   $('#clearBtn').disabled = state.strokes.length === 0;
   invalidate('ink');
 }
-function resetAnnotations() { state.strokes = []; state.history = [[]]; state.hIndex = 0; pendingAngle = null; draw = null; updateHint(); afterStrokesChange(); invalidate('live'); }
+function resetAnnotations() { state.strokes = []; state.history = [[]]; state.hIndex = 0; pendingAngle = null; draw = null; restoreMarkers(null); updateHint(); afterStrokesChange(true); invalidate('live'); }
 function clearAll() {
   pendingAngle = null; updateHint(); invalidate('live');
   if (!state.strokes.length) return;
@@ -1506,13 +1716,33 @@ function showResult(blob, name, kind, body) {
 }
 async function leaveClip(viaBin) {
   if (!clip) return;
-  if (state.strokes.length || viaBin) {
-    const ok = await confirmDialog(state.strokes.length
-      ? { title: 'Discard this clip?', body: 'Your drawings on it will be lost. Save them from the Export menu first if you want to keep them.', ok: 'Discard clip', danger: true }
-      : { title: 'Close this clip?', body: 'The video itself stays in Photos or Files.', ok: 'Close clip' });
+  if (viaBin) {
+    const ok = await confirmDialog({ title: 'Delete this clip?', body: 'It is removed from this app with its drawings and markers. The original stays in Photos.', ok: 'Delete clip', danger: true });
+    if (!ok) return;
+    const id = clip.id; clip.saved = false;
+    closeClip();
+    try { await LIB.del(id); } catch (e) {}
+    renderLibrary(); return;
+  }
+  if (!clip.saved && (state.strokes.length || state.markers.length)) {
+    const ok = await confirmDialog({ title: 'Close without saving?', body: 'This clip is not in your library, so its drawings will be lost. Export them first if you want to keep them.', ok: 'Close clip', danger: true });
     if (!ok) return;
   }
   closeClip();
+}
+function openDetails() {
+  if (!clip) return;
+  const m = $('#detailsModal');
+  $('#dName').value = clip.name; $('#dCrew').value = clip.crew || '';
+  const close = () => { m.hidden = true; m._esc = null; };
+  $('#dCancel').onclick = close; m._esc = close; m.onclick = e => { if (e.target === m) close(); };
+  $('#detailsForm').onsubmit = e => {
+    e.preventDefault();
+    const n = $('#dName').value.trim(); if (n) clip.name = n;
+    clip.crew = $('#dCrew').value.trim().replace(/\s+/g, ' ');
+    updateTitle(); scheduleSave(); close();
+  };
+  m.hidden = false; $('#dName').focus();
 }
 
 /* ---------------------------------------------------------------- 12 wiring */
@@ -1531,15 +1761,7 @@ document.addEventListener('drop', e => {
 // Top bar
 $('#backBtn').addEventListener('click', () => leaveClip(false));
 $('#binBtn').addEventListener('click', () => leaveClip(true));
-const titleBtn = $('#titleBtn'), titleInput = $('#titleInput');
-titleBtn.addEventListener('click', () => { titleInput.value = clip.name; titleBtn.hidden = true; titleInput.hidden = false; titleInput.focus(); titleInput.select(); });
-function endRename(save) {
-  if (titleInput.hidden) return;
-  if (save && clip) { const v = titleInput.value.trim(); if (v) { clip.name = v; $('#titleText').textContent = v; document.title = v + ' · USBC Video Analysis'; } }
-  titleInput.hidden = true; titleBtn.hidden = false;
-}
-titleInput.addEventListener('keydown', e => { if (e.key === 'Enter') endRename(true); else if (e.key === 'Escape') endRename(false); e.stopPropagation(); });
-titleInput.addEventListener('blur', () => endRename(true));
+$('#titleBtn').addEventListener('click', openDetails);
 $('#exportBtn').addEventListener('click', e => showPop($('#exportPop'), e.currentTarget, 'below'));
 $('#mPng').addEventListener('click', () => { closePops(); exportPNG(); });
 $('#mVideo').addEventListener('click', () => { closePops(); exportVideo(); });
@@ -1640,12 +1862,13 @@ document.addEventListener('keydown', e => {
 $('#rotateClose').addEventListener('click', () => document.body.classList.add('no-rotate-hint'));
 document.addEventListener('gesturestart', e => e.preventDefault());        // stop Safari page zoom
 document.addEventListener('dblclick', e => e.preventDefault());
-window.addEventListener('beforeunload', e => { if (clip && state.strokes.length) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (clip && clip.saved) saveNow(); else if (clip && state.strokes.length) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pagehide', () => { if (clip && clip.saved) saveNow(); });
 if ('ResizeObserver' in window) { new ResizeObserver(() => { if (clip) layout(); }).observe(stage); new ResizeObserver(() => { if (clip) layoutStrip(); }).observe(stripEl); }
 window.addEventListener('resize', () => { if (clip) layout(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (clip) layout(); }, 250));
-document.addEventListener('visibilitychange', () => { if (document.hidden && clip && isPlaying() && !exportJob) video.pause(); });
-updateToolbar(); afterStrokesChange();
+document.addEventListener('visibilitychange', () => { if (document.hidden && clip) { if (isPlaying() && !exportJob) video.pause(); saveNow(); } });
+updateToolbar(); afterStrokesChange(true); renderLibrary();
 
 // Offline support when self-hosted (GitHub Pages / Netlify). Skipped inside Claude, where service workers are not allowed.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window && !/claude\.ai$|claudeusercontent/.test(location.hostname)) {
@@ -1657,7 +1880,7 @@ window.__usbc = {
   get clip() { return clip; }, get strokes() { return state.strokes; }, get view() { return { ...view }; },
   get time() { return isPlaying() ? video.currentTime : logical; }, get frame() { return clip ? frameOf(isPlaying() ? video.currentTime : logical) : 0; },
   get playing() { return isPlaying(); }, get thumbs() { return strip.thumbs.filter(Boolean).length + '/' + strip.n; },
-  videoRect, angleDegrees, openFile
+  get markers() { return state.markers; }, videoRect, angleDegrees, openFile, saveNow, LIB
 };
 })();
 </script>

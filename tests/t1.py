@@ -157,14 +157,18 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('#rDownload')
     name=d.value.suggested_filename; d.value.save_as(out+'/'+name); print('video name',name)
     pg.screenshot(path=out+'/15-video-result.png'); pg.click('#rDone')
-    # rename
-    pg.click('#titleBtn'); pg.fill('#titleInput','W1 8+ catch timing'); pg.keyboard.press('Enter')
-    check('rename', pg.inner_text('#titleText')=='W1 8+ catch timing')
-    # back with confirm
-    pg.click('#backBtn'); pg.wait_for_timeout(150); pg.screenshot(path=out+'/16-confirm.png'); pg.click('#cCancel')
-    check('cancel keeps clip', pg.evaluate("()=>!!window.__usbc.clip"))
-    pg.click('#binBtn'); pg.click('#cOk'); pg.wait_for_timeout(200)
-    check('discard returns to start', pg.evaluate("()=>!window.__usbc.clip && !document.querySelector('#start').hidden"))
+    # name and crew
+    pg.click('#titleBtn'); pg.fill('#dName','W1 8+ catch timing'); pg.fill('#dCrew','W1 8+'); pg.click('#detailsForm button[type=submit]')
+    check('rename', pg.inner_text('#titleText')=='W1 8+ catch timing' and pg.inner_text('#crewText')=='W1 8+')
+    # back goes to the library, which lists the clip
+    nb=pg.evaluate('()=>window.__usbc.strokes.length')
+    pg.click('#backBtn'); pg.wait_for_selector('#library:not([hidden]) .card',timeout=5000)
+    check('back shows the clip in the library', pg.inner_text('#libGrid .card-name')=='W1 8+ catch timing')
+    pg.screenshot(path=out+'/16-library.png')
+    pg.click('#libGrid .card-open'); pg.wait_for_function("()=>window.__usbc.clip",timeout=15000)
+    check('reopened with its drawings', nb>0 and pg.evaluate("()=>window.__usbc.strokes.length")==nb, pg.evaluate("()=>window.__usbc.strokes.length"))
+    pg.click('#binBtn'); pg.click('#cOk'); pg.wait_for_timeout(300)
+    check('delete returns to start with an empty library', pg.evaluate("()=>!window.__usbc.clip && !document.querySelector('#start').hidden && document.querySelector('#library').hidden"))
     # portrait 50fps clip
     pg.set_input_files('#fileInput',SAMPLES+'portrait50.mp4')
     pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.fpsKnown",timeout=15000)
