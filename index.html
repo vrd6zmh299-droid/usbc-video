@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>USBC Video Analysis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="USBC Video">
+<meta name="theme-color" content="#0A1A33">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1A33'/%3E%3Cg stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.8'%3E%3Cpath d='M12 26v12M20 22v20M44 22v20M52 26v12'/%3E%3C/g%3E%3Cpath d='M32 12v40' stroke='%23E8B923' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+/* ============================================================
+   USBC Video Analysis — styles
+   Tweak the brand here: every colour is a CSS variable.
+   ============================================================ */
+:root{
+  --navy-950:#040B1A;
+  --navy-900:#0A1A33;   /* app background */
+  --navy-850:#0D2040;
+  --navy-800:#12294F;   /* raised surfaces */
+  --navy-700:#1A3766;
+  --navy-600:#264B86;
+  --blue:#3B7BE6;       /* secondary accent */
+  --blue-soft:#8FB3F2;
+  --gold:#E8B923;       /* primary accent: active tool, playhead, primary buttons */
+  --gold-deep:#C4960C;
+  --white:#FFFFFF;
+  --text:#F3F6FC;
+  --text-dim:#9CAECB;
+  --danger:#FF5A52;
+  --stage:#02050A;      /* video area, near-black so footage stands out */
+  --hair:rgba(255,255,255,.09);
+
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-display:"Avenir Next Condensed","DIN Condensed","Roboto Condensed","Liberation Sans Narrow","Arial Narrow",var(--font);
+
+  --top-h:50px;
+  --tool-w:62px;
+  --strip-h:64px;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+  --sar:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{
+  position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;
+  background:var(--navy-900);color:var(--text);
+  font:15px/1.35 var(--font);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+input{font:inherit}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+svg{display:block}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.fill{fill:currentColor;stroke:none}
+.tc{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";letter-spacing:.01em}
+
+/* ---------- Start screen ---------- */
+#start{
+  position:absolute;inset:0;display:flex;align-items:flex-end;
+  padding:calc(40px + var(--sat)) calc(7vw + var(--sar)) calc(150px + var(--sab)) calc(9vw + var(--sal));
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(59,123,230,.22), transparent 60%),
+    linear-gradient(180deg,var(--navy-900),var(--navy-950));
+  overflow:hidden;
+}
+/* The scrub wheel, used once as the screen's signature: a tick ruler along
+   the bottom with the gold playhead rising behind the wordmark. */
+#start::before{
+  content:"";position:absolute;left:0;right:0;bottom:calc(34px + var(--sab));height:64px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.9) 0 2px, transparent 2px 72px) 0 50%/100% 62% no-repeat,
+    repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 1px, transparent 1px 12px) 0 50%/100% 30% no-repeat,
+    var(--navy-800);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+}
+#start::after{
+  content:"";position:absolute;left:calc(9vw + var(--sal) - 22px);top:0;bottom:calc(22px + var(--sab));width:3px;
+  background:linear-gradient(180deg,transparent,var(--gold) 30%);border-radius:2px;
+}
+.start-card{position:relative;max-width:560px}
+.wordmark{
+  margin:0;font-family:var(--font-display);font-weight:700;
+  font-size:clamp(112px,21vw,250px);line-height:.8;letter-spacing:-.015em;color:var(--white);
+}
+.club{margin:14px 0 0;font-size:19px;font-weight:600;color:var(--gold)}
+.tagline{margin:8px 0 28px;font-size:17px;color:var(--text-dim);max-width:34em}
+.start-note{margin:14px 0 0;font-size:13.5px;color:var(--text-dim)}
+.drop-hint{display:none}
+@media (hover:hover) and (pointer:fine){.drop-hint{display:inline}}
+#start.dragover{outline:3px dashed var(--gold);outline-offset:-14px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;
+  background:var(--navy-700);color:var(--text);
+}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:var(--gold);color:var(--navy-950)}
+.btn-gold:active{background:var(--gold-deep)}
+.btn-ghost{background:transparent;border:1px solid var(--hair)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-xl{min-height:60px;padding:0 34px;font-size:19px;border-radius:16px}
+
+/* ---------- App shell ---------- */
+#app{
+  position:absolute;inset:0;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding:var(--sat) var(--sar) 0 var(--sal);
+  background:var(--navy-900);
+}
+.topbar{
+  grid-column:1/-1;height:var(--top-h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 8px;border-bottom:1px solid var(--hair);
+}
+.ibtn{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--text)}
+.ibtn:active{background:var(--navy-800)}
+.ibtn.danger{color:var(--danger)}
+.titlewrap{display:flex;align-items:center;gap:2px;min-width:0}
+.title{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;font-weight:650;font-size:17px;min-width:0}
+.title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+.title .ic{width:16px;height:16px;color:var(--text-dim);flex:none}
+.title-input{
+  height:36px;width:min(46vw,360px);padding:0 10px;border-radius:9px;border:1.5px solid var(--gold);
+  background:var(--navy-950);color:var(--text);font-weight:600;font-size:17px;text-align:center;
+  -webkit-user-select:text;user-select:text;
+}
+.topbar .right{justify-self:end}
+#exportBtn{min-height:38px;padding:0 14px}
+#exportBtn .ic{width:20px;height:20px}
+
+/* ---------- Stage ---------- */
+.stage{
+  grid-column:1;grid-row:2;position:relative;overflow:hidden;background:var(--stage);
+  touch-action:none;cursor:crosshair;
+}
+.stage.pan{cursor:grab}
+#video{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;background:#000;object-fit:fill}
+#ink,#live{position:absolute;left:0;top:0;pointer-events:none}
+.stage-ui{position:absolute;touch-action:none}
+.pill{
+  left:12px;top:12px;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 14px;border-radius:20px;
+  background:rgba(10,26,51,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font-weight:650;font-size:15px;color:var(--white);
+}
+.pill::after{content:"";position:absolute;inset:-4px}
+.pill .ic{width:18px;height:18px;color:var(--text-dim)}
+.hint{
+  left:50%;top:12px;transform:translateX(-50%);padding:8px 14px;border-radius:18px;pointer-events:none;
+  background:rgba(10,26,51,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font-size:13.5px;font-weight:550;color:var(--white);white-space:nowrap;
+}
+.zoomctl{
+  right:12px;bottom:12px;width:44px;display:flex;flex-direction:column;align-items:center;
+  padding:4px 0;border-radius:22px;background:rgba(10,26,51,.78);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.zoomctl button{width:44px;height:36px;display:grid;place-items:center;color:var(--white)}
+.zoomctl button .ic{width:18px;height:18px}
+.ztrack{position:relative;width:44px;height:clamp(84px,22vh,150px);cursor:ns-resize;touch-action:none}
+.ztrack::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+.zfill{position:absolute;left:20px;bottom:0;width:4px;border-radius:2px;background:var(--gold)}
+.zthumb{position:absolute;left:11px;width:22px;height:22px;margin-bottom:-11px;border-radius:50%;background:var(--gold);box-shadow:0 1px 6px rgba(0,0,0,.5)}
+
+/* ---------- Right toolbar ---------- */
+.toolbar{
+  grid-column:2;grid-row:2;width:var(--tool-w);display:flex;flex-direction:column;align-items:center;
+  padding:8px 0;gap:2px;border-left:1px solid var(--hair);overflow-y:auto;scrollbar-width:none;
+}
+.toolbar::-webkit-scrollbar{display:none}
+.tbtn{
+  flex:0 1 46px;min-height:32px;width:46px;display:grid;place-items:center;border-radius:11px;position:relative;color:var(--text);
+}
+.tbtn:active{background:var(--navy-800)}
+.tbtn.tool[aria-pressed="true"]{background:var(--gold);color:var(--navy-950)}
+.toolbar.off .tool,.toolbar.off .sw,.toolbar.off #sizeBtn{opacity:.4}
+.tbtn .caret{position:absolute;right:1px;bottom:5px;width:10px;height:10px;stroke-width:2.6}
+#drawToggle .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--text-dim);color:var(--text)}
+#drawToggle[aria-pressed="true"] .dot{background:var(--white);border-color:var(--white);color:var(--navy-950)}
+#drawToggle .ic{width:19px;height:19px}
+.tsep{flex:0 0 1px;width:36px;background:var(--hair);margin:5px 0}
+.tgrow{flex:1 1 4px}
+.sw{flex:0 1 36px;min-height:27px;width:46px;display:grid;place-items:center}
+.sw i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.sw[aria-pressed="true"] i{box-shadow:0 0 0 2.5px var(--navy-900),0 0 0 5px var(--white)}
+
+/* ---------- Bottom transport ---------- */
+.bottom{
+  grid-column:1/-1;grid-row:3;padding:6px 14px calc(10px + var(--sab));border-top:1px solid var(--hair);
+  background:linear-gradient(180deg,var(--navy-900),var(--navy-950));
+}
+.meta{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:30px;padding:0 4px 0 90px;font-size:14px;color:var(--text)}
+.meta-mid{display:flex;align-items:center;gap:12px}
+.meta .dim{color:var(--text-dim);font-size:13px}
+#tDur{justify-self:end;color:var(--text-dim)}
+.chip{position:relative;height:26px;min-width:46px;padding:0 10px;border-radius:13px;background:var(--navy-700);font-weight:650;font-size:13px}
+.chip::after{content:"";position:absolute;inset:-9px -6px}
+.transport{display:flex;align-items:stretch;gap:8px;height:var(--strip-h)}
+.playbtn{flex:none;width:76px;border-radius:14px;background:var(--navy-800);display:grid;place-items:center;color:var(--white)}
+.playbtn:active{background:var(--navy-700)}
+.playbtn .ic{width:30px;height:30px}
+.stepbtn{flex:none;width:44px;border-radius:12px;display:grid;place-items:center;color:var(--text);background:var(--navy-850)}
+.stepbtn:active{background:var(--navy-700)}
+.strip{
+  flex:1;min-width:0;position:relative;border-radius:10px;touch-action:none;cursor:ew-resize;
+  background:rgba(255,255,255,.035);
+}
+#stripC{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+}
+.playhead{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--gold);box-shadow:0 0 0 1px rgba(4,11,26,.65);pointer-events:none}
+.playhead::before{content:"";position:absolute;left:50%;top:-1px;transform:translateX(-50%);border:6px solid transparent;border-top:7px solid var(--gold)}
+
+/* ---------- Popovers ---------- */
+.pop{
+  position:fixed;z-index:30;min-width:180px;padding:6px;border-radius:14px;background:var(--navy-800);
+  border:1px solid var(--hair);box-shadow:0 14px 40px rgba(0,0,0,.5);
+}
+.mi{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:9px;text-align:left;font-weight:550}
+.mi:active,.mi:hover{background:var(--navy-700)}
+.mi .ic{width:20px;height:20px;color:var(--blue-soft);flex:none}
+.mi[aria-checked="true"]{color:var(--gold)}
+.mi .tick{margin-left:auto;opacity:0}
+.mi[aria-checked="true"] .tick{opacity:1;color:var(--gold)}
+.mi.danger{color:var(--danger)}
+.mi.danger .ic{color:var(--danger)}
+.psep{height:1px;margin:6px 8px;background:var(--hair)}
+.switch{margin-left:auto;width:42px;height:26px;border-radius:13px;background:var(--navy-600);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.mi[aria-checked="true"] .switch{background:var(--gold)}
+.mi[aria-checked="true"] .switch::after{transform:translateX(16px)}
+#sizePop{width:232px;padding:12px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.preset{height:48px;border-radius:10px;display:grid;place-items:center;background:var(--navy-850)}
+.preset[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold)}
+.preset i{display:block;border-radius:50%;background:var(--white)}
+.sizerow{display:flex;align-items:center;gap:10px;margin-top:12px}
+.sizerow output{width:44px;text-align:right;font-weight:650;font-size:13px;color:var(--text-dim)}
+input[type=range]{flex:1;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--navy-600)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--gold);border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--navy-600)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:0}
+#speedPop{min-width:112px}
+#speedPop .mi{justify-content:center}
+
+/* ---------- Modals, toast, busy ---------- */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(2,5,10,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{width:min(460px,100%);max-height:100%;overflow:auto;padding:22px;border-radius:20px;background:var(--navy-800);border:1px solid var(--hair);box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.sheet h2{margin:0 0 6px;font-size:19px;font-weight:700}
+.sheet p{margin:0 0 16px;color:var(--text-dim);-webkit-user-select:text;user-select:text}
+.sheet .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.sheet .preview{width:100%;max-height:44vh;border-radius:12px;background:#000;margin:6px 0 16px;object-fit:contain;display:block}
+.bar{height:8px;border-radius:4px;background:var(--navy-950);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px}
+#toast{
+  position:fixed;z-index:60;left:50%;bottom:calc(128px + var(--sab));transform:translate(-50%,12px);
+  display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 8px 6px 18px;border-radius:23px;
+  background:var(--white);color:var(--navy-950);font-weight:600;box-shadow:0 10px 34px rgba(0,0,0,.45);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);
+}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast span{padding:6px 10px 6px 0}
+#toast button{min-height:34px;padding:0 14px;border-radius:17px;background:var(--navy-900);color:var(--gold);font-weight:700}
+#busy{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(4,11,26,.8)}
+#busy div{display:flex;align-items:center;gap:14px;font-weight:600;font-size:16px}
+#busy i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#rotateHint{
+  display:none;position:fixed;z-index:40;left:50%;top:calc(var(--sat) + var(--top-h) + 10px);transform:translateX(-50%);
+  align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:22px;background:var(--navy-700);font-size:13.5px;font-weight:550;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;
+}
+#rotateHint button{width:30px;height:30px;border-radius:50%;background:var(--navy-900);display:grid;place-items:center}
+#rotateHint button .ic{width:14px;height:14px}
+@media (orientation:portrait) and (max-width:1100px){
+  body.in-app:not(.no-rotate-hint) #rotateHint{display:flex}
+}
+@media (max-width:640px){
+  :root{--tool-w:54px;--strip-h:56px}
+  .playbtn{width:60px}
+  .meta{padding-left:4px}
+  #frameText{display:none}
+  #exportBtn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#busy i{animation-duration:2s}}
+
+/* Hidden helper videos: kept in the DOM (not display:none) so Safari decodes frames. */
+.offstage{position:fixed;left:0;bottom:0;width:8px;height:8px;opacity:.01;pointer-events:none;z-index:-1}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L16.4 4.4a2 2 0 012.8 0l.4.4a2 2 0 010 2.8L8.4 18.8 4 20z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M5 12.5V19a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19v-6.5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M5 19l1.1-4.2L16.5 4.4a1.8 1.8 0 012.5 0l.6.6a1.8 1.8 0 010 2.5L9.2 17.9 5 19zM14.6 6.3l3.1 3.1"/></symbol>
+  <symbol id="i-free" viewBox="0 0 24 24"><path d="M3 16.5c2.2-7.2 4.8-9.6 6.9-4.6s3.6 6.1 5.6 1S18.9 6 21 7.2"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+  <symbol id="i-angle" viewBox="0 0 24 24"><path d="M20 19H4L15 5"/><path d="M11 19a7 7 0 00-2.67-5.5"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M9 19.5h11M5.3 14.6l8.5-8.5a1.8 1.8 0 012.6 0l3 3a1.8 1.8 0 010 2.6L12 19.5H9l-3.7-3.6a.9.9 0 010-1.3zM10 10l5 5"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 13.5L4 9l4.5-4.5M4 9h10.5a5.5 5.5 0 010 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.5 13.5L20 9l-4.5-4.5M20 9H9.5a5.5 5.5 0 000 11H13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.6v14.8a.8.8 0 001.2.7l12-7.4a.8.8 0 000-1.4l-12-7.4a.8.8 0 00-1.2.7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.2"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 5.5v13" /><path d="M18 5.5l-8 6.5 8 6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5.5v13" /><path d="M6 5.5l8 6.5-8 6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.3-5.4L4.5 8.8M4.5 4.2v4.6h4.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 16l4.5-4.5 4 4 3-3 5.5 5.5"/><circle cx="15.5" cy="9.5" r="1.3"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M10 9.2v5.6l5-2.8z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19.5h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 19.5h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<!-- ===================== Start screen ===================== -->
+<main id="start">
+  <div class="start-card">
+    <h1 class="wordmark">USBC</h1>
+    <p class="club">University of Surrey Boat Club</p>
+    <p class="tagline">Go through a clip frame by frame and draw on the footage.</p>
+    <button id="chooseBtn" class="btn btn-gold btn-xl">Choose video</button>
+    <p class="start-note">The video stays on this device.<span class="drop-hint"> You can also drop a file anywhere on this page.</span></p>
+  </div>
+  <input id="fileInput" type="file" accept="video/*,.mov,.mp4,.m4v,.3gp,.webm" hidden>
+  <input id="jsonInput" type="file" accept="application/json,.json" hidden>
+</main>
+
+<!-- ===================== App ===================== -->
+<div id="app" hidden>
+  <header class="topbar">
+    <button class="ibtn" id="backBtn" aria-label="Back to start" title="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="titlewrap">
+      <button id="titleBtn" class="title" aria-label="Rename clip" title="Rename"><span id="titleText">Clip</span><svg class="ic"><use href="#i-edit"/></svg></button>
+      <input id="titleInput" class="title-input" hidden maxlength="80" aria-label="Clip name" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="ibtn danger" id="binBtn" aria-label="Discard clip" title="Discard clip"><svg class="ic" style="width:21px;height:21px"><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="right">
+      <button class="btn btn-ghost" id="exportBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-share"/></svg><span>Export</span></button>
+    </div>
+  </header>
+
+  <section id="stage" class="stage" aria-label="Video with drawing overlay">
+    <video id="video" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+    <canvas id="ink"></canvas>
+    <canvas id="live"></canvas>
+    <button id="zoomPill" class="stage-ui pill" aria-label="Reset zoom" title="Reset zoom"><span id="zoomText" class="tc">100%</span><svg class="ic"><use href="#i-reset"/></svg></button>
+    <div id="hint" class="stage-ui hint" hidden></div>
+    <div class="stage-ui zoomctl">
+      <button id="zoomIn" aria-label="Zoom in"><svg class="ic"><use href="#i-plus"/></svg></button>
+      <div id="zoomTrack" class="ztrack" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="vertical" aria-valuemin="100" aria-valuemax="500" aria-valuenow="100">
+        <div class="zfill" id="zoomFill"></div><div class="zthumb" id="zoomThumb"></div>
+      </div>
+      <button id="zoomOut" aria-label="Zoom out"><svg class="ic"><use href="#i-minus"/></svg></button>
+    </div>
+  </section>
+
+  <aside id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
+    <button id="drawToggle" class="tbtn" aria-pressed="true" aria-label="Drawing on or off" title="Drawing on/off"><span class="dot"><svg class="ic"><use href="#i-pencil"/></svg></span></button>
+    <span class="tsep"></span>
+    <button class="tbtn tool" data-tool="pen" aria-pressed="true" aria-label="Freehand" title="Freehand (D)"><svg class="ic"><use href="#i-free"/></svg></button>
+    <button class="tbtn tool" data-tool="line" aria-pressed="false" aria-label="Straight line" title="Line (L)"><svg class="ic"><use href="#i-line"/></svg></button>
+    <button class="tbtn tool" data-tool="angle" aria-pressed="false" aria-label="Angle" title="Angle (A)"><svg class="ic"><use href="#i-angle"/></svg></button>
+    <button class="tbtn tool" data-tool="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser (E)" aria-haspopup="menu"><svg class="ic"><use href="#i-eraser"/></svg><svg class="ic caret"><use href="#i-caret"/></svg></button>
+    <span class="tsep"></span>
+    <button class="sw" data-color="#FF3B30" style="--c:#FF3B30" aria-label="Red" aria-pressed="true"><i></i></button>
+    <button class="sw" data-color="#FF9500" style="--c:#FF9500" aria-label="Orange" aria-pressed="false"><i></i></button>
+    <button class="sw" data-color="#FFD60A" style="--c:#FFD60A" aria-label="Yellow" aria-pressed="false"><i></i></button>
+    <button class="sw" data-color="#30D158" style="--c:#30D158" aria-label="Green" aria-pressed="false"><i></i></button>
+    <button class="sw" data-color="#0A84FF" style="--c:#0A84FF" aria-label="Blue" aria-pressed="false"><i></i></button>
+    <button class="sw" data-color="#E33BF0" style="--c:#E33BF0" aria-label="Magenta" aria-pressed="false"><i></i></button>
+    <button class="sw" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="White" aria-pressed="false"><i></i></button>
+    <span class="tsep"></span>
+    <button id="sizeBtn" class="tbtn" aria-label="Line thickness" title="Thickness" aria-haspopup="dialog" aria-expanded="false"><svg class="ic"><use href="#i-ring"/></svg></button>
+    <button id="clearBtn" class="tbtn" aria-label="Clear all drawings" title="Clear all drawings"><svg class="ic"><use href="#i-clear"/></svg></button>
+    <span class="tgrow"></span>
+    <button id="undoBtn" class="tbtn" aria-label="Undo" title="Undo" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+    <button id="redoBtn" class="tbtn" aria-label="Redo" title="Redo" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+  </aside>
+
+  <footer class="bottom">
+    <div class="meta">
+      <span id="tCur" class="tc">0:00.00</span>
+      <div class="meta-mid">
+        <span id="frameText" class="tc dim">Frame 1 of 1</span>
+        <button id="speedBtn" class="chip tc" aria-label="Playback speed" aria-haspopup="menu" aria-expanded="false">1×</button>
+      </div>
+      <span id="tDur" class="tc">0:00.00</span>
+    </div>
+    <div class="transport">
+      <button id="playBtn" class="playbtn" aria-label="Play"><svg class="ic fill" id="icPlay"><use href="#i-play"/></svg><svg class="ic fill" id="icPause" hidden><use href="#i-pause"/></svg></button>
+      <button id="prevBtn" class="stepbtn" aria-label="Back one frame" title="Back one frame (←)"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <div id="strip" class="strip" role="slider" tabindex="0" aria-label="Scrub through the video" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <canvas id="stripC"></canvas>
+        <div class="playhead"></div>
+      </div>
+      <button id="nextBtn" class="stepbtn" aria-label="Forward one frame" title="Forward one frame (→)"><svg class="ic"><use href="#i-next"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<!-- Popovers -->
+<div id="eraserPop" class="pop" role="menu" hidden>
+  <button class="mi" id="eraseStrokes" role="menuitemradio" aria-checked="true"><svg class="ic"><use href="#i-eraser"/></svg>Erase a stroke<svg class="ic tick"><use href="#i-check"/></svg></button>
+  <button class="mi danger" id="eraseAll" role="menuitem"><svg class="ic"><use href="#i-clear"/></svg>Clear all drawings</button>
+</div>
+<div id="sizePop" class="pop" role="dialog" aria-label="Line thickness" hidden>
+  <div class="presets" id="presets"></div>
+  <div class="sizerow"><input id="sizeRange" type="range" min="1" max="24" step="0.5" value="4" aria-label="Thickness"><output id="sizeOut" class="tc">4 px</output></div>
+</div>
+<div id="speedPop" class="pop" role="menu" hidden>
+  <button class="mi tc" role="menuitemradio" data-rate="0.1">0.1×</button>
+  <button class="mi tc" role="menuitemradio" data-rate="0.25">0.25×</button>
+  <button class="mi tc" role="menuitemradio" data-rate="0.5">0.5×</button>
+  <button class="mi tc" role="menuitemradio" data-rate="1" aria-checked="true">1×</button>
+</div>
+<div id="exportPop" class="pop" role="menu" hidden>
+  <button class="mi" id="mPng" role="menuitem"><svg class="ic"><use href="#i-image"/></svg>Save this frame as an image</button>
+  <button class="mi" id="mVideo" role="menuitem"><svg class="ic"><use href="#i-film"/></svg>Export video with drawings</button>
+  <div class="psep"></div>
+  <button class="mi" id="mSave" role="menuitem"><svg class="ic"><use href="#i-down"/></svg>Save drawings to a file</button>
+  <button class="mi" id="mLoad" role="menuitem"><svg class="ic"><use href="#i-up"/></svg>Load drawings from a file</button>
+  <div class="psep"></div>
+  <button class="mi" id="mFinger" role="menuitemcheckbox" aria-checked="false">Draw with a finger<span class="switch"></span></button>
+</div>
+
+<!-- Modals -->
+<div id="confirmModal" class="modal" hidden><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="cTitle">
+  <h2 id="cTitle"></h2><p id="cBody"></p>
+  <div class="row"><button class="btn btn-ghost" id="cCancel">Cancel</button><button class="btn btn-gold" id="cOk">OK</button></div>
+</div></div>
+<div id="exportModal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xTitle">
+  <h2 id="xTitle">Exporting video</h2>
+  <canvas id="xCanvas" class="preview"></canvas>
+  <div class="bar"><i id="xBar"></i></div>
+  <p id="xText" class="tc">Starting…</p>
+  <div class="row"><button class="btn btn-ghost" id="xCancel">Cancel export</button></div>
+</div></div>
+<div id="resultModal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <h2 id="rTitle"></h2><p id="rBody"></p>
+  <div id="rPreview"></div>
+  <div class="row"><button class="btn btn-ghost" id="rDone">Done</button><button class="btn" id="rDownload">Download</button><button class="btn btn-gold" id="rShare">Share or save</button></div>
+</div></div>
+
+<div id="rotateHint" role="status"><span>Turn the iPad to landscape for more room</span><button id="rotateClose" aria-label="Dismiss"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastAction" hidden></button></div>
+<div id="busy" hidden><div><i></i><span id="busyText">Preparing video…</span></div></div>
+<video id="aux" class="offstage" muted playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<div id="xHolder" class="offstage" aria-hidden="true"></div>
+
+<script>
+/* ============================================================================
+   USBC Video Analysis — single-file coach video annotator
+   ----------------------------------------------------------------------------
+   DATA MODEL
+   There is ONE annotation overlay per clip. It is independent of video time:
+   whatever is drawn stays on screen while the video plays, pauses or scrubs,
+   until it is erased or cleared.
+
+     strokes : Stroke[]            (drawn in order, later strokes on top)
+
+     Stroke (all immutable once committed):
+       { t:'pen',   c, w, pr, pts:[x,y,p, x,y,p, ...] }   freehand; p = pressure 0..1
+       { t:'line',  c, w, a:[x,y], b:[x,y] }
+       { t:'angle', c, w, a:[x,y], v:[x,y], b:[x,y], f, r }  arms v→a and v→b
+     where
+       c      colour, "#RRGGBB"
+       x      0..1 across the video's intrinsic WIDTH
+       y      0..1 down  the video's intrinsic HEIGHT
+       w,f,r  line width / label font size / arc radius as a fraction of the
+              video WIDTH (so they scale with zoom, resize and export size)
+       pr     true if the stroke carries real pen pressure
+
+   Because geometry is normalised to the video image, drawings stay locked to
+   the footage through zoom, pan, rotation and full-resolution export.
+
+   Undo/redo is a list of snapshots (history[i] is a strokes array). Strokes
+   are never mutated after commit, so snapshots only share references.
+
+   Saved file (Export ▸ Save drawings):
+     { format:'usbc-video-annotations', version:1,
+       clip:{ name, width, height, duration, fps }, strokes:[...] }
+   To add per-frame annotation later, replace `strokes` with
+   `layers:[{ time, strokes }]` and pick the layer for the current time in
+   renderInk(); nothing else in the pipeline needs to change.
+
+   SECTIONS
+     1 helpers   2 state   3 loading a clip   4 view (zoom/pan)   5 drawing
+     6 pointer input   7 playback + frame stepping   8 filmstrip scrubber
+     9 toolbar + popovers   10 export   11 dialogs   12 wiring
+   ========================================================================== */
+(() => {
+'use strict';
+
+/* ---------------------------------------------------------------- 1 helpers */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const stripExt = n => (n || '').replace(/\.[^.]+$/, '');
+const safeName = n => (n || 'clip').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'clip';
+const fmtTime = t => {
+  const cs = Math.floor(Math.max(0, t || 0) * 100 + 1e-6);
+  const m = Math.floor(cs / 6000), s = Math.floor((cs % 6000) / 100), c = cs % 100;
+  return m + ':' + String(s).padStart(2, '0') + '.' + String(c).padStart(2, '0');
+};
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function distToSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+/* ------------------------------------------------------------------ 2 state */
+const MAX_ZOOM = 5, PALM_MS = 450, STD_FPS = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 90, 100, 119.88, 120, 240];
+const SIZE_PRESETS = [2, 4, 7, 12];
+
+const app = $('#app'), startEl = $('#start'), stage = $('#stage');
+const video = $('#video'), aux = $('#aux');
+const ink = $('#ink'), live = $('#live'), stripEl = $('#strip'), stripC = $('#stripC');
+const inkCtx = ink.getContext('2d'), liveCtx = live.getContext('2d'), stripCtx = stripC.getContext('2d');
+
+let clip = null;            // { name, url, w, h, duration, fps, fpsKnown }
+const state = {
+  drawMode: true, tool: 'pen', color: '#FF3B30', size: 4, fingerDraw: false, rate: 1,
+  strokes: [], history: [[]], hIndex: 0
+};
+const view = { zoom: 1, panX: 0, panY: 0 };
+let stageW = 0, stageH = 0, stageLeft = 0, stageTop = 0, dpr = 1;
+const base = { w: 0, h: 0 };          // video size on screen at 100% zoom
+let draw = null;                       // drawing gesture in progress
+let pendingAngle = null;               // angle with its first arm placed
+let logical = 0;                       // time we consider "current" while paused
+let auxToken = 0;                      // cancels background work for an old clip
+
+/* ---- render scheduling: draw only when something changed ---- */
+const dirty = { ink: false, live: false, strip: false, time: false };
+let rafId = 0, lastTs = 0;
+function invalidate(what) { if (what) dirty[what] = true; if (!rafId) rafId = requestAnimationFrame(tick); }
+function tick(ts) {
+  rafId = 0;
+  const dt = lastTs ? Math.min(64, ts - lastTs) : 16; lastTs = ts;
+  if (inertia.active) stepInertia(dt);
+  if (clip && isPlaying() && !scrub.active && !inertia.active) { strip.time = video.currentTime; dirty.strip = dirty.time = true; }
+  if (dirty.ink) { dirty.ink = false; renderInk(); }
+  if (dirty.live) { dirty.live = false; renderLive(); }
+  if (dirty.strip) { dirty.strip = false; drawStrip(); }
+  if (dirty.time) { dirty.time = false; updateTimeUI(); }
+  if (clip && (isPlaying() || inertia.active)) invalidate(); else lastTs = 0;
+}
+
+/* --------------------------------------------------------- 3 loading a clip */
+/* Load a video and wait until its real size is known.
+   iPadOS Safari often refuses to fetch anything for a video until play() is
+   called, and can report videoWidth = 0 at loadedmetadata for camera-roll
+   HEVC/HDR clips. So: start a muted play() to make it load, accept any of
+   several readiness events, and only succeed once the frame size is known. */
+function loadInto(v, url, kick = true) {
+  return new Promise((res, rej) => {
+    let done = false;
+    const wasMuted = v.muted;
+    const evs = ['loadedmetadata', 'loadeddata', 'canplay', 'durationchange', 'resize', 'timeupdate'];
+    const check = () => { if (v.videoWidth > 0 && v.videoHeight > 0 && (v.duration > 0 || v.duration === Infinity)) fin(true); };
+    const onErr = () => fin(false);
+    const fin = ok => {
+      if (done) return; done = true;
+      for (const e of evs) v.removeEventListener(e, check);
+      v.removeEventListener('error', onErr); clearTimeout(to); clearInterval(iv);
+      if (kick) { try { v.pause(); } catch (e) {} v.muted = wasMuted; }
+      if (ok) res(); else { const err = new Error('load'); err.code = v.error ? v.error.code : 0; rej(err); }
+    };
+    for (const e of evs) v.addEventListener(e, check);
+    v.addEventListener('error', onErr);
+    const iv = setInterval(check, 150);
+    const to = setTimeout(() => fin(v.videoWidth > 0), 25000);
+    v.src = url; v.load();
+    if (kick) {
+      v.muted = true;
+      try { const pr = v.play(); if (pr && pr.then) pr.then(() => { if (done) { try { v.pause(); } catch (e) {} } }, () => {}); } catch (e) {}
+    }
+  });
+}
+/* Some recorded files (e.g. WebM from MediaRecorder) report duration = Infinity
+   until the browser has been forced to look at the end of the file. */
+function fixDuration(v) {
+  return new Promise(res => {
+    const fin = () => { v.removeEventListener('durationchange', on); clearTimeout(to); const d = v.duration; try { v.currentTime = 0; } catch (e) {} res(isFinite(d) ? d : 0); };
+    const on = () => { if (isFinite(v.duration)) fin(); };
+    const to = setTimeout(fin, 5000);
+    v.addEventListener('durationchange', on);
+    try { v.currentTime = 1e101; } catch (e) { fin(); }
+  });
+}
+async function openFile(file) {
+  if (!file) return;
+  setBusy('Preparing video…');
+  closeClip();
+  // Make the player visible before loading: Safari may not load a video inside a hidden element.
+  startEl.hidden = true; app.hidden = false; document.body.classList.add('in-app');
+  $('#titleText').textContent = stripExt(file.name) || 'Clip';
+  /* Safari on iPad can refuse a camera-roll clip handed over as a "video/quicktime"
+     blob (MEDIA_ERR_SRC_NOT_SUPPORTED) even though it plays the same bytes fine.
+     MOV and MP4 share the same container layout, so try, in order:
+       1. the file as it is
+       2. the same file labelled video/mp4
+       3. a full in-memory copy labelled video/mp4 (for picker files Safari cannot read in pieces) */
+  const attempts = [
+    () => file,
+    () => file.slice(0, file.size, 'video/mp4'),
+    async () => new Blob([await file.arrayBuffer()], { type: 'video/mp4' })
+  ];
+  let url = null, lastErr = null, tried = 0;
+  for (const make of attempts) {
+    tried++;
+    try {
+      const blob = await make();
+      url = URL.createObjectURL(blob);
+      await loadInto(video, url);
+      lastErr = null; break;
+    } catch (e) {
+      lastErr = e;
+      if (url) { URL.revokeObjectURL(url); url = null; }
+      video.removeAttribute('src'); video.load();
+      if (tried < attempts.length) setBusy('Trying another way to open this video…');
+    }
+  }
+  try {
+    if (lastErr) throw lastErr;
+    let duration = video.duration;
+    if (!isFinite(duration)) duration = await fixDuration(video);
+    if (!video.videoWidth || !(duration > 0)) throw new Error('novideo');
+    clip = { name: stripExt(file.name) || 'Clip', url, w: video.videoWidth, h: video.videoHeight, duration, fps: 30, fpsKnown: false };
+  } catch (err) {
+    if (url) URL.revokeObjectURL(url); video.removeAttribute('src'); video.load(); setBusy(null);
+    app.hidden = true; startEl.hidden = false; document.body.classList.remove('in-app');
+    const kind = file.type || 'unknown type', mb = (file.size / 1048576).toFixed(1);
+    const why = err && err.code === 4 ? 'Safari cannot decode this format' : err && err.code ? 'the browser reported error ' + err.code : 'it did not finish loading';
+    toast(`This video could not be opened: ${why} (${kind}, ${mb} MB, ${tried} ways tried).`);
+    return;
+  }
+  document.title = clip.name + ' · USBC Video Analysis';
+  $('#tDur').textContent = fmtTime(clip.duration);
+  resetAnnotations();
+  view.zoom = 1; view.panX = view.panY = 0;
+  layout(); setupStrip();
+  video.defaultPlaybackRate = video.playbackRate = state.rate;
+  setTime(timeOfFrame(0));            // also makes iOS paint the first frame
+  updatePlayUI(); updateToolbar();
+  $('#toast').classList.remove('show');
+  setBusy(null);
+
+  // Background: measure the frame rate, then build filmstrip thumbnails.
+  const tk = ++auxToken;
+  (async () => {
+    try { await loadInto(aux, url); } catch (e) { return; }
+    if (tk !== auxToken) return;
+    const f = await probeFps(tk);
+    if (tk !== auxToken) return;
+    if (f) { clip.fps = f; clip.fpsKnown = true; setupStrip(); logical = timeOfFrame(frameOf(logical)); invalidate('time'); }
+    await buildThumbs(tk);
+  })();
+}
+function closeClip() {
+  auxToken++;
+  if (!clip) return;
+  try { video.pause(); } catch (e) {}
+  inertia.active = false; scrub.active = false; draw = null; pendingAngle = null;
+  video.removeAttribute('src'); video.load();
+  aux.removeAttribute('src'); aux.load();
+  URL.revokeObjectURL(clip.url);
+  clip = null; strip.thumbs = [];
+  resetAnnotations();
+  app.hidden = true; startEl.hidden = false; document.body.classList.remove('in-app');
+  document.title = 'USBC Video Analysis';
+  closePops();
+}
+/* Frame rate: play the hidden helper video slowly for a moment and read the
+   presentation timestamps of consecutive frames (requestVideoFrameCallback). */
+async function probeFps(tk) {
+  if (!('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return null;
+  aux.muted = true; aux.playbackRate = 0.25;
+  try { await aux.play(); } catch (e) { return null; }
+  const times = [];
+  await new Promise(res => {
+    const to = setTimeout(res, 3500);
+    const cb = (now, meta) => {
+      times.push(meta.mediaTime);
+      if (times.length < 10 && tk === auxToken) aux.requestVideoFrameCallback(cb); else { clearTimeout(to); res(); }
+    };
+    aux.requestVideoFrameCallback(cb);
+  });
+  try { aux.pause(); } catch (e) {}
+  aux.playbackRate = 1;
+  const d = [];
+  for (let i = 1; i < times.length; i++) { const x = times[i] - times[i - 1]; if (x > 0.002) d.push(x); }
+  if (d.length < 3) return null;
+  d.sort((a, b) => a - b);
+  const frame = d[Math.min(1, d.length - 1)];          // 2nd smallest gap = one frame (ignores skips)
+  // Average over the whole sample so 29.97 and 30 can be told apart.
+  const span = times[times.length - 1] - times[0], count = Math.round(span / frame);
+  let fps = count > 0 ? count / span : 1 / frame;
+  if (!(fps >= 5 && fps <= 300)) return null;
+  let best = null;
+  for (const s of STD_FPS) if (!best || Math.abs(fps - s) / s < Math.abs(fps - best) / best) best = s;
+  if (Math.abs(fps - best) / best < 0.004) fps = best;
+  return Math.round(fps * 1000) / 1000;
+}
+
+/* ------------------------------------------------------- 4 view (zoom/pan) */
+function layout() {
+  const r = stage.getBoundingClientRect();
+  stageW = r.width; stageH = r.height; stageLeft = r.left; stageTop = r.top;
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  for (const c of [ink, live]) {
+    c.width = Math.max(1, Math.round(stageW * dpr)); c.height = Math.max(1, Math.round(stageH * dpr));
+    c.style.width = stageW + 'px'; c.style.height = stageH + 'px';
+  }
+  if (clip && stageW && stageH) {
+    const s = Math.min(stageW / clip.w, stageH / clip.h);
+    base.w = clip.w * s; base.h = clip.h * s;
+    video.style.width = base.w + 'px'; video.style.height = base.h + 'px';
+  }
+  applyView();
+  layoutStrip();
+}
+function videoRect() {
+  const w = base.w * view.zoom, h = base.h * view.zoom;
+  return { x: (stageW - w) / 2 + view.panX, y: (stageH - h) / 2 + view.panY, w, h };
+}
+function applyView() {
+  view.zoom = clamp(view.zoom, 1, MAX_ZOOM);
+  const w = base.w * view.zoom, h = base.h * view.zoom;
+  const mx = Math.max(0, (w - stageW) / 2), my = Math.max(0, (h - stageH) / 2);
+  view.panX = clamp(view.panX, -mx, mx); view.panY = clamp(view.panY, -my, my);
+  const R = videoRect();
+  video.style.transform = `translate3d(${R.x}px,${R.y}px,0) scale(${view.zoom})`;
+  const pct = Math.round(view.zoom * 100), t = Math.log(view.zoom) / Math.log(MAX_ZOOM);
+  $('#zoomText').textContent = pct + '%';
+  $('#zoomThumb').style.bottom = `calc(10px + ${t} * (100% - 20px))`; $('#zoomFill').style.height = `calc(10px + ${t} * (100% - 20px))`;
+  const zt = $('#zoomTrack'); zt.setAttribute('aria-valuenow', pct); zt.setAttribute('aria-valuetext', pct + '%');
+  dirty.ink = dirty.live = true; invalidate();
+}
+function zoomAt(z, cx, cy) {
+  z = clamp(z, 1, MAX_ZOOM);
+  const R = videoRect(); if (!R.w) return;
+  const u = (cx - R.x) / R.w, v = (cy - R.y) / R.h;
+  view.zoom = z;
+  const w = base.w * z, h = base.h * z;
+  view.panX = cx - u * w - (stageW - w) / 2; view.panY = cy - v * h - (stageH - h) / 2;
+  applyView();
+}
+const localPoint = e => ({ x: e.clientX - stageLeft, y: e.clientY - stageTop });
+function toNorm(p) { const R = videoRect(); return { x: clamp((p.x - R.x) / R.w, 0, 1), y: clamp((p.y - R.y) / R.h, 0, 1) }; }
+
+/* ---------------------------------------------------------------- 5 drawing */
+const pressureScale = p => 0.45 + 1.1 * p;                 // 0.5 → 1.0× the chosen width
+
+/* Draw one stroke into `ctx`. R is the rectangle the video image occupies in
+   the context's coordinate space — the same code renders screen and exports. */
+function drawStroke(ctx, s, R) {
+  const X = n => R.x + n * R.w, Y = n => R.y + n * R.h;
+  const lw = Math.max(0.8, s.w * R.w);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = lw;
+  if (s.t === 'pen') {
+    const p = s.pts, n = p.length / 3;
+    if (n === 1) { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), lw * (s.pr ? pressureScale(p[2]) : 1) / 2, 0, 6.2832); ctx.fill(); return; }
+    if (!s.pr) {                                            // uniform width: one smoothed path
+      ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1]));
+      for (let i = 1; i < n - 1; i++) {
+        const cx = X(p[i * 3]), cy = Y(p[i * 3 + 1]);
+        ctx.quadraticCurveTo(cx, cy, (cx + X(p[i * 3 + 3])) / 2, (cy + Y(p[i * 3 + 4])) / 2);
+      }
+      ctx.lineTo(X(p[n * 3 - 3]), Y(p[n * 3 - 2])); ctx.stroke(); return;
+    }
+    let px = X(p[0]), py = Y(p[1]);                         // pressure: width varies per segment
+    for (let i = 1; i < n; i++) {
+      const cx = X(p[i * 3]), cy = Y(p[i * 3 + 1]);
+      let ex = cx, ey = cy;
+      if (i < n - 1) { ex = (cx + X(p[i * 3 + 3])) / 2; ey = (cy + Y(p[i * 3 + 4])) / 2; }
+      ctx.lineWidth = lw * pressureScale((p[i * 3 - 1] + p[i * 3 + 2]) / 2);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+      px = ex; py = ey;
+    }
+    return;
+  }
+  if (s.t === 'line') { ctx.beginPath(); ctx.moveTo(X(s.a[0]), Y(s.a[1])); ctx.lineTo(X(s.b[0]), Y(s.b[1])); ctx.stroke(); return; }
+  if (s.t === 'angle') {
+    const ax = X(s.a[0]), ay = Y(s.a[1]), vx = X(s.v[0]), vy = Y(s.v[1]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(vx, vy);
+    if (!s.b) {                                             // first arm only: mark the joint
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(vx, vy, Math.max(lw * 1.6, 5), 0, 6.2832); ctx.lineWidth = Math.max(1.5, lw * 0.6); ctx.stroke();
+      return;
+    }
+    const bx = X(s.b[0]), by = Y(s.b[1]);
+    ctx.lineTo(bx, by); ctx.stroke();
+    const l1 = Math.hypot(ax - vx, ay - vy), l2 = Math.hypot(bx - vx, by - vy);
+    if (l1 < 2 || l2 < 2) return;
+    const a1 = Math.atan2(ay - vy, ax - vx), a2 = Math.atan2(by - vy, bx - vx);
+    let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d <= -Math.PI) d += 2 * Math.PI;
+    const deg = Math.abs(d) * 180 / Math.PI;
+    const r = Math.min(s.r * R.w, 0.45 * Math.min(l1, l2));
+    ctx.save(); ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.moveTo(vx, vy); ctx.arc(vx, vy, r, a1, a2, d < 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.lineWidth = Math.max(1, lw * 0.6); ctx.beginPath(); ctx.arc(vx, vy, r, a1, a2, d < 0); ctx.stroke();
+    // Degrees, on the bisector just outside the arc.
+    const fs = Math.max(9, s.f * R.w), label = deg.toFixed(1) + '°', mid = a1 + d / 2;
+    ctx.font = `700 ${fs}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`;
+    const tw = ctx.measureText(label).width, bw = tw + fs * 0.9, bh = fs * 1.55;
+    const dist = r + bh * 0.5 + Math.abs(Math.cos(mid)) * bw * 0.5 + fs * 0.35;
+    const lx = vx + Math.cos(mid) * dist, ly = vy + Math.sin(mid) * dist;
+    ctx.fillStyle = 'rgba(4,11,26,.86)'; roundRect(ctx, lx - bw / 2, ly - bh / 2, bw, bh, bh / 2); ctx.fill();
+    ctx.fillStyle = s.c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx, ly + fs * 0.04);
+  }
+}
+function drawStrokes(ctx, list, R) { for (const s of list) drawStroke(ctx, s, R); }
+function angleDegrees(s) {                                   // used by tests and for aria text
+  const ax = (s.a[0] - s.v[0]) * clip.w, ay = (s.a[1] - s.v[1]) * clip.h, bx = (s.b[0] - s.v[0]) * clip.w, by = (s.b[1] - s.v[1]) * clip.h;
+  let d = Math.atan2(by, bx) - Math.atan2(ay, ax); while (d > Math.PI) d -= 2 * Math.PI; while (d <= -Math.PI) d += 2 * Math.PI;
+  return Math.abs(d) * 180 / Math.PI;
+}
+function renderInk() {
+  inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0); inkCtx.clearRect(0, 0, stageW, stageH);
+  if (clip) drawStrokes(inkCtx, state.strokes, videoRect());
+}
+function renderLive() {
+  liveCtx.setTransform(dpr, 0, 0, dpr, 0, 0); liveCtx.clearRect(0, 0, stageW, stageH);
+  if (!clip) return;
+  const R = videoRect();
+  if (pendingAngle) drawStroke(liveCtx, pendingAngle, R);
+  if (draw && draw.stroke) drawStroke(liveCtx, draw.stroke, R);
+  if (draw && draw.tool === 'eraser' && draw.pos) {
+    liveCtx.lineWidth = 1.5; liveCtx.strokeStyle = 'rgba(255,255,255,.9)';
+    liveCtx.beginPath(); liveCtx.arc(draw.pos.x, draw.pos.y, 13, 0, 6.2832); liveCtx.stroke();
+  }
+}
+function hitStroke(s, p, R) {
+  const X = n => R.x + n * R.w, Y = n => R.y + n * R.h, tol = Math.max(13, s.w * R.w / 2 + 9);
+  if (s.t === 'pen') {
+    const q = s.pts, n = q.length / 3;
+    if (n === 1) return Math.hypot(p.x - X(q[0]), p.y - Y(q[1])) <= tol;
+    for (let i = 0; i < n - 1; i++) if (distToSeg(p.x, p.y, X(q[i * 3]), Y(q[i * 3 + 1]), X(q[i * 3 + 3]), Y(q[i * 3 + 4])) <= tol) return true;
+    return false;
+  }
+  if (s.t === 'line') return distToSeg(p.x, p.y, X(s.a[0]), Y(s.a[1]), X(s.b[0]), Y(s.b[1])) <= tol;
+  return distToSeg(p.x, p.y, X(s.a[0]), Y(s.a[1]), X(s.v[0]), Y(s.v[1])) <= tol || distToSeg(p.x, p.y, X(s.v[0]), Y(s.v[1]), X(s.b[0]), Y(s.b[1])) <= tol;
+}
+
+/* ---- history ---- */
+function commit(next) {
+  state.history.length = state.hIndex + 1; state.history.push(next);
+  if (state.history.length > 300) state.history.shift();
+  state.hIndex = state.history.length - 1; state.strokes = next;
+  afterStrokesChange();
+}
+function undo() {
+  if (pendingAngle) { pendingAngle = null; updateHint(); invalidate('live'); return; }
+  if (state.hIndex > 0) { state.hIndex--; state.strokes = state.history[state.hIndex]; afterStrokesChange(); }
+}
+function redo() { if (state.hIndex < state.history.length - 1) { state.hIndex++; state.strokes = state.history[state.hIndex]; afterStrokesChange(); } }
+function afterStrokesChange() {
+  $('#undoBtn').disabled = state.hIndex === 0; $('#redoBtn').disabled = state.hIndex >= state.history.length - 1;
+  $('#clearBtn').disabled = state.strokes.length === 0;
+  invalidate('ink');
+}
+function resetAnnotations() { state.strokes = []; state.history = [[]]; state.hIndex = 0; pendingAngle = null; draw = null; updateHint(); afterStrokesChange(); invalidate('live'); }
+function clearAll() {
+  pendingAngle = null; updateHint(); invalidate('live');
+  if (!state.strokes.length) return;
+  commit([]);
+  toast('Drawings cleared', { action: 'Undo', onAction: undo });
+}
+
+/* ---- drawing gestures ---- */
+function startDraw(e, p) {
+  const n = toNorm(p), R = videoRect();
+  const style = { c: state.color, w: state.size / R.w };
+  draw = { id: e.pointerId, ptype: e.pointerType, tool: state.tool, stroke: null, last: p, press: 0.5 };
+  if (state.tool === 'pen') {
+    const pr = e.pointerType === 'pen' && e.pressure > 0;
+    draw.press = pr ? Math.min(1, e.pressure) : 0.5;
+    draw.stroke = { t: 'pen', ...style, pr, pts: [n.x, n.y, draw.press] };
+  } else if (state.tool === 'line') {
+    draw.stroke = { t: 'line', ...style, a: [n.x, n.y], b: [n.x, n.y] };
+  } else if (state.tool === 'angle') {
+    if (!pendingAngle) { draw.phase = 1; draw.stroke = { t: 'line', ...style, a: [n.x, n.y], b: [n.x, n.y] }; }
+    else { draw.phase = 2; pendingAngle.b = [n.x, n.y]; }
+  } else if (state.tool === 'eraser') {
+    draw.work = state.strokes; draw.changed = false; draw.pos = p; eraseAt(p);
+  }
+  try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  invalidate('live');
+}
+function moveDraw(e) {
+  const d = draw;
+  if (d.tool === 'pen') {
+    const co = e.getCoalescedEvents ? e.getCoalescedEvents() : null;   // full-rate Pencil samples
+    const list = co && co.length ? co : [e], s = d.stroke;
+    for (const ev of list) {
+      const p = localPoint(ev);
+      if (Math.hypot(p.x - d.last.x, p.y - d.last.y) < 1) continue;
+      const n = toNorm(p);
+      let pr = 0.5;
+      if (s.pr) { const raw = ev.pressure > 0 ? Math.min(1, ev.pressure) : d.press; pr = d.press = d.press * 0.65 + raw * 0.35; }
+      s.pts.push(n.x, n.y, pr); d.last = p;
+    }
+  } else {
+    const p = localPoint(e), n = toNorm(p);
+    if (d.tool === 'line' || (d.tool === 'angle' && d.phase === 1)) d.stroke.b = [n.x, n.y];
+    else if (d.tool === 'angle') pendingAngle.b = [n.x, n.y];
+    else if (d.tool === 'eraser') { d.pos = p; eraseAt(p); }
+  }
+  invalidate('live');
+}
+function eraseAt(p) {
+  const R = videoRect(), keep = draw.work.filter(s => !hitStroke(s, p, R));
+  if (keep.length !== draw.work.length) { draw.work = keep; draw.changed = true; state.strokes = keep; invalidate('ink'); }
+}
+function pxLen(a, b) { return Math.hypot((a[0] - b[0]) * base.w * view.zoom, (a[1] - b[1]) * base.h * view.zoom); }
+function endDraw(cancelled) {
+  const d = draw; draw = null; if (!d) return;
+  const R = videoRect();
+  if (d.tool === 'pen') { if (!cancelled) commit([...state.strokes, d.stroke]); }
+  else if (d.tool === 'line') { if (!cancelled && pxLen(d.stroke.a, d.stroke.b) >= 3) commit([...state.strokes, d.stroke]); }
+  else if (d.tool === 'angle' && d.phase === 1) {
+    if (!cancelled && pxLen(d.stroke.a, d.stroke.b) >= 8)
+      pendingAngle = { t: 'angle', c: d.stroke.c, w: d.stroke.w, a: d.stroke.a, v: d.stroke.b, b: null, f: 15 / R.w, r: 32 / R.w };
+    updateHint();
+  } else if (d.tool === 'angle') {
+    if (!cancelled && pendingAngle && pendingAngle.b && pxLen(pendingAngle.v, pendingAngle.b) >= 8) { const s = pendingAngle; pendingAngle = null; commit([...state.strokes, s]); }
+    else if (pendingAngle) pendingAngle.b = null;
+    updateHint();
+  } else if (d.tool === 'eraser') {
+    const work = d.work; state.strokes = state.history[state.hIndex];
+    if (d.changed && !cancelled) commit(work); else invalidate('ink');
+  }
+  invalidate('live');
+}
+function updateHint() {
+  const h = $('#hint');
+  if (state.drawMode && state.tool === 'angle' && clip) {
+    h.textContent = pendingAngle ? 'Now drag from the joint to place the second line' : 'Angle: draw the first line and finish on the joint';
+    h.hidden = false;
+  } else h.hidden = true;
+}
+
+/* ---------------------------------------------------------- 6 pointer input
+   Pencil / mouse draw. Fingers pan (one) and pinch-zoom (two). Touches that
+   arrive while the Pencil is down or was just used are treated as the palm. */
+const touches = new Map(), ignored = new Set();
+let lastPen = -1e9, touchStart = null;
+
+function onStageDown(e) {
+  if (!clip || e.target.closest('.stage-ui')) return;
+  // The tap that closes a menu is swallowed (except the eraser menu, so erasing can start at once).
+  if (popDismiss.ts === e.timeStamp && popDismiss.id !== 'eraserPop') return;
+  const p = localPoint(e), now = performance.now();
+  if (e.pointerType === 'touch') {
+    if ((draw && draw.ptype === 'pen') || now - lastPen < PALM_MS) { ignored.add(e.pointerId); return; }
+    if (touches.size === 0) touchStart = { t: now, view: { ...view } };
+    touches.set(e.pointerId, p);
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    if (state.drawMode && state.fingerDraw) {
+      if (touches.size === 1 && !draw) startDraw(e, p);
+      else if (draw && draw.ptype === 'touch') endDraw(true);      // second finger: it was a pinch
+    }
+    return;
+  }
+  if (e.pointerType === 'pen') {
+    lastPen = now;
+    if (touches.size) {                                            // palm landed first: undo its pan
+      if (touchStart && now - touchStart.t < 400) { Object.assign(view, touchStart.view); applyView(); }
+      for (const id of touches.keys()) ignored.add(id);
+      touches.clear();
+      if (draw && draw.ptype === 'touch') endDraw(true);
+    }
+  }
+  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+  e.preventDefault();
+  if (state.drawMode && e.button === 0 && !draw) startDraw(e, p);
+  else if (!draw) { touches.set(e.pointerId, p); try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
+}
+function onStageMove(e) {
+  if (!clip) return;
+  if (e.pointerType === 'pen') lastPen = performance.now();
+  if (draw && draw.id === e.pointerId) { moveDraw(e); return; }
+  if (touches.has(e.pointerId)) {
+    const p = localPoint(e), prev = touches.get(e.pointerId);
+    if (draw && draw.ptype === 'touch') { touches.set(e.pointerId, p); return; }
+    const ids = [...touches.keys()];
+    if (ids.length === 1) { view.panX += p.x - prev.x; view.panY += p.y - prev.y; touches.set(e.pointerId, p); applyView(); return; }
+    const pair = ids.slice(0, 2);
+    if (!pair.includes(e.pointerId)) { touches.set(e.pointerId, p); return; }
+    const other = touches.get(pair[0] === e.pointerId ? pair[1] : pair[0]);
+    const d0 = Math.hypot(prev.x - other.x, prev.y - other.y), d1 = Math.hypot(p.x - other.x, p.y - other.y);
+    const m0x = (prev.x + other.x) / 2, m0y = (prev.y + other.y) / 2, m1x = (p.x + other.x) / 2, m1y = (p.y + other.y) / 2;
+    touches.set(e.pointerId, p);
+    view.panX += m1x - m0x; view.panY += m1y - m0y;
+    if (d0 > 4) zoomAt(view.zoom * d1 / d0, m1x, m1y); else applyView();
+    return;
+  }
+  // Hover (mouse, or Pencil hover on supported iPads): preview the second angle line.
+  if (pendingAngle && !draw && e.pointerType !== 'touch' && state.tool === 'angle' && state.drawMode && !e.target.closest('.stage-ui')) {
+    const n = toNorm(localPoint(e)); pendingAngle.b = [n.x, n.y]; invalidate('live');
+  }
+}
+function onStageUp(e) {
+  if (e.pointerType === 'pen') lastPen = performance.now();
+  if (draw && draw.id === e.pointerId) endDraw(e.type === 'pointercancel');
+  touches.delete(e.pointerId); ignored.delete(e.pointerId);
+  if (touches.size === 0) touchStart = null;
+}
+
+/* ------------------------------------------- 7 playback + frame stepping */
+const isPlaying = () => !video.paused && !video.ended;
+const totalFrames = () => Math.max(1, Math.round(clip.duration * clip.fps));
+const frameOf = t => clamp(Math.floor(t * clip.fps + 1e-4), 0, totalFrames() - 1);
+/* Seek to the middle of a frame: landing exactly on a frame boundary can show
+   the previous frame because of floating-point rounding. */
+const timeOfFrame = n => Math.min((n + 0.5) / clip.fps, Math.max(0, clip.duration - 0.001));
+const snapTime = t => timeOfFrame(frameOf(t));
+
+let seekTarget = null, lastSeekAt = 0;
+function seekTo(t) { seekTarget = t; if (!video.seeking || performance.now() - lastSeekAt > 800) flushSeek(); }
+function flushSeek() { if (seekTarget == null) return; const t = seekTarget; seekTarget = null; lastSeekAt = performance.now(); try { video.currentTime = t; } catch (e) {} }
+function setTime(t) { logical = t; strip.time = t; seekTo(t); dirty.strip = dirty.time = true; invalidate(); }
+function waitSeek() {
+  return new Promise(res => {
+    if (!video.seeking && seekTarget == null) return res();
+    let n = 0; const iv = setInterval(() => { if ((!video.seeking && seekTarget == null) || ++n > 60) { clearInterval(iv); res(); } }, 25);
+  });
+}
+function play() {
+  if (!clip) return;
+  if (video.ended || logical >= clip.duration - 0.75 / clip.fps) { try { video.currentTime = 0; } catch (e) {} logical = 0; }
+  video.playbackRate = state.rate;
+  const pr = video.play(); if (pr && pr.catch) pr.catch(() => updatePlayUI());
+  updatePlayUI(); invalidate();
+}
+function wantPlaying() { return scrub.active ? scrub.resume : inertia.active ? inertia.resume : isPlaying(); }
+/* A plain toggle. If the wheel is being dragged (or is still coasting) it
+   just flips what happens when the scrub ends. */
+function togglePlay() {
+  if (!clip) return;
+  if (scrub.active) { scrub.resume = !scrub.resume; updatePlayUI(); return; }
+  if (inertia.active) { const r = !inertia.resume; inertia.active = false; finishScrub(r); return; }
+  if (isPlaying()) video.pause(); else play();
+}
+function stepFrame(d) {
+  if (!clip) return;
+  if (inertia.active) { inertia.active = false; finishScrub(false); }
+  const from = isPlaying() ? video.currentTime : logical;
+  if (isPlaying()) video.pause();
+  setTime(timeOfFrame(clamp(frameOf(from) + d, 0, totalFrames() - 1)));
+}
+function updatePlayUI() {
+  const on = wantPlaying();
+  $('#icPlay').hidden = on; $('#icPause').hidden = !on;
+  $('#playBtn').setAttribute('aria-label', on ? 'Pause' : 'Play');
+}
+function updateTimeUI() {
+  if (!clip) return;
+  const playing = isPlaying() && !scrub.active && !inertia.active;
+  const f = frameOf(playing ? video.currentTime : logical);
+  const t = playing ? video.currentTime : f / clip.fps;
+  $('#tCur').textContent = fmtTime(t);
+  $('#frameText').textContent = `Frame ${f + 1} of ${totalFrames()}` + (clip.fpsKnown ? '' : ' (30 fps assumed)');
+  stripEl.setAttribute('aria-valuenow', t.toFixed(2)); stripEl.setAttribute('aria-valuetext', fmtTime(t));
+}
+video.addEventListener('play', () => { updatePlayUI(); invalidate(); });
+video.addEventListener('pause', () => {
+  if (clip && !scrub.active && !inertia.active && seekTarget == null && !video.seeking) { logical = video.currentTime; strip.time = logical; }
+  updatePlayUI(); dirty.strip = dirty.time = true; invalidate();
+});
+video.addEventListener('ended', () => { video.pause(); if (clip) { logical = clip.duration; strip.time = clip.duration; } updatePlayUI(); dirty.strip = dirty.time = true; invalidate(); });
+video.addEventListener('seeked', () => { flushSeek(); invalidate('time'); });
+video.addEventListener('error', () => { if (clip) { toast('Playback stopped: the browser could not decode this video.'); } });
+
+/* ------------------------------------------------- 8 filmstrip scrubber
+   A scroll wheel: the gold playhead stays in the centre and the strip slides
+   under it. The scale is fixed in pixels per frame, so a drag of a few pixels
+   is always one frame, however long the clip is. */
+const strip = { w: 0, h: 0, dpr: 1, pps: 180, tw: 100, n: 0, thumbs: [], time: 0 };
+const scrub = { active: false, id: 0, x0: 0, t0: 0, resume: false, moved: false, samples: [] };
+const inertia = { active: false, v: 0, resume: false };
+
+function layoutStrip() {
+  const r = stripEl.getBoundingClientRect();
+  strip.w = r.width; strip.h = r.height; strip.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  stripC.width = Math.max(1, Math.round(strip.w * strip.dpr)); stripC.height = Math.max(1, Math.round(strip.h * strip.dpr));
+  invalidate('strip');
+}
+function setupStrip() {
+  if (!clip) return;
+  const H = strip.h || 64;
+  strip.tw = Math.round(H * clamp(clip.w / clip.h, 0.75, 2.4));
+  let pps = Math.min(clip.fps * 6, 420);                       // ~6 px per frame
+  pps = Math.min(pps, 160 * strip.tw / clip.duration);         // long clips: at most ~160 thumbnails
+  strip.pps = Math.max(pps, 4);
+  strip.n = Math.min(400, Math.ceil(clip.duration * strip.pps / strip.tw));
+  strip.thumbs = new Array(strip.n);
+  stripEl.setAttribute('aria-valuemax', clip.duration.toFixed(2));
+  invalidate('strip');
+}
+function seekAux(t) {
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; aux.removeEventListener('seeked', fin); clearTimeout(to); res(); };
+    const to = setTimeout(fin, 2500);
+    aux.addEventListener('seeked', fin);
+    try { aux.currentTime = t; } catch (e) { fin(); }
+  });
+}
+async function buildThumbs(tk) {
+  const n = strip.n, tw = strip.tw, H = strip.h || 64, k = strip.dpr;
+  const thumbs = strip.thumbs, pps = strip.pps;
+  for (let i = 0; i < n; i++) {
+    if (tk !== auxToken || thumbs !== strip.thumbs) return;
+    await seekAux(Math.min((i + 0.5) * tw / pps, Math.max(0, clip.duration - 0.05)));
+    await nextFrame();
+    if (tk !== auxToken || thumbs !== strip.thumbs) return;
+    try {
+      const c = document.createElement('canvas'); c.width = Math.round(tw * k); c.height = Math.round(H * k);
+      const g = c.getContext('2d'), s = Math.max(c.width / aux.videoWidth, c.height / aux.videoHeight);
+      const dw = aux.videoWidth * s, dh = aux.videoHeight * s;
+      g.drawImage(aux, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+      thumbs[i] = c; invalidate('strip');
+    } catch (e) { return; }
+  }
+}
+function drawStrip() {
+  const W = strip.w, H = strip.h, ctx = stripCtx;
+  ctx.setTransform(strip.dpr, 0, 0, strip.dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (!clip || !W) return;
+  const pps = strip.pps, tw = strip.tw, x0 = W / 2 - strip.time * pps, x1 = x0 + clip.duration * pps;
+  const L = Math.max(0, x0), Rr = Math.min(W, x1);
+  if (Rr <= L) return;
+  ctx.save(); roundRect(ctx, x0, 0, x1 - x0, H, 9); ctx.clip();
+  ctx.fillStyle = '#12294F'; ctx.fillRect(L, 0, Rr - L, H);
+  const i0 = Math.max(0, Math.floor((L - x0) / tw)), i1 = Math.min(strip.n - 1, Math.floor((Rr - x0) / tw));
+  for (let i = i0; i <= i1; i++) { const th = strip.thumbs[i]; if (th) ctx.drawImage(th, x0 + i * tw, 0, tw, H); }
+  ctx.fillStyle = 'rgba(4,11,26,.30)'; ctx.fillRect(L, 0, Rr - L, H);
+  // Tick marks: every frame when there is room, otherwise fractions of a second.
+  const fps = clip.fps, pxF = pps / fps, tA = (L - x0) / pps, tB = (Rr - x0) / pps;
+  ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath();
+  if (pxF >= 4) {
+    for (let f = Math.ceil(tA * fps); f <= tB * fps; f++) { const x = Math.round(x0 + f / fps * pps) + 0.5; ctx.moveTo(x, H * 0.37); ctx.lineTo(x, H * 0.63); }
+  } else {
+    const st = [0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60].find(s => s * pps >= 6) || 60;
+    for (let k = Math.ceil(tA / st); k * st <= tB; k++) { const x = Math.round(x0 + k * st * pps) + 0.5; ctx.moveTo(x, H * 0.37); ctx.lineTo(x, H * 0.63); }
+  }
+  ctx.stroke();
+  const major = [0.5, 1, 2, 5, 10, 30, 60, 300, 600].find(s => s * pps >= 56) || 600;
+  ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let k = Math.ceil(tA / major); k * major <= tB + 1e-6; k++) { const x = Math.round(x0 + k * major * pps); ctx.moveTo(x, H * 0.2); ctx.lineTo(x, H * 0.8); }
+  ctx.stroke();
+  ctx.restore();
+}
+function onStripDown(e) {
+  if (!clip || scrub.active) return;
+  closePops();
+  const resume = inertia.active ? inertia.resume : isPlaying();
+  inertia.active = false;
+  if (isPlaying()) { strip.time = video.currentTime; video.pause(); }
+  Object.assign(scrub, { active: true, id: e.pointerId, x0: e.clientX, t0: strip.time, resume, moved: false, samples: [{ x: e.clientX, t: performance.now() }] });
+  logical = snapTime(strip.time);
+  try { stripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  updatePlayUI();
+}
+function onStripMove(e) {
+  if (!scrub.active || e.pointerId !== scrub.id) return;
+  const dx = e.clientX - scrub.x0;
+  if (Math.abs(dx) > 3) scrub.moved = true;
+  if (!scrub.moved) return;
+  const raw = clamp(scrub.t0 - dx / strip.pps, 0, clip.duration);
+  strip.time = raw;                                   // the strip follows the finger exactly…
+  const s = snapTime(raw);                            // …the video lands on whole frames
+  if (s !== logical) { logical = s; seekTo(s); }
+  scrub.samples.push({ x: e.clientX, t: performance.now() }); if (scrub.samples.length > 6) scrub.samples.shift();
+  dirty.strip = dirty.time = true; invalidate();
+}
+function onStripUp(e) {
+  if (!scrub.active || e.pointerId !== scrub.id) return;
+  const resume = scrub.resume;
+  if (!scrub.moved && e.type !== 'pointercancel') {   // tap: jump to the tapped spot
+    const r = stripEl.getBoundingClientRect();
+    logical = snapTime(clamp(strip.time + (e.clientX - (r.left + r.width / 2)) / strip.pps, 0, clip.duration));
+    seekTo(logical); finishScrub(resume); return;
+  }
+  const now = performance.now(), sm = scrub.samples.filter(s => now - s.t < 120);
+  let v = 0;
+  if (sm.length >= 2) { const a = sm[0], b = sm[sm.length - 1]; if (b.t > a.t) v = (b.x - a.x) / (b.t - a.t); }
+  scrub.active = false;
+  if (Math.abs(v) > 0.35 && e.type !== 'pointercancel') { inertia.active = true; inertia.v = clamp(v, -6, 6); inertia.resume = resume; updatePlayUI(); invalidate(); }
+  else finishScrub(resume);
+}
+function stepInertia(dt) {
+  let raw = strip.time - inertia.v * dt / strip.pps;
+  inertia.v *= Math.pow(0.9945, dt);
+  if (raw <= 0 || raw >= clip.duration) { raw = clamp(raw, 0, clip.duration); inertia.v = 0; }
+  strip.time = raw;
+  const s = snapTime(raw); if (s !== logical) { logical = s; seekTo(s); }
+  dirty.strip = dirty.time = true;
+  if (Math.abs(inertia.v) < 0.03) { const r = inertia.resume; inertia.active = false; finishScrub(r); }
+}
+function finishScrub(resume) {
+  scrub.active = false; inertia.active = false;
+  strip.time = logical; dirty.strip = dirty.time = true;
+  if (resume) play(); else updatePlayUI();
+  invalidate();
+}
+
+/* ------------------------------------------------- 9 toolbar + popovers */
+function setTool(t) { state.tool = t; pendingAngle = null; if (!state.drawMode) setDrawMode(true); updateToolbar(); invalidate('live'); }
+function setDrawMode(on) { state.drawMode = on; if (!on) pendingAngle = null; updateToolbar(); invalidate('live'); }
+function updateToolbar() {
+  $('#drawToggle').setAttribute('aria-pressed', state.drawMode);
+  $('#toolbar').classList.toggle('off', !state.drawMode);
+  stage.classList.toggle('pan', !state.drawMode);
+  for (const b of $$('.tool')) b.setAttribute('aria-pressed', state.drawMode && b.dataset.tool === state.tool);
+  for (const b of $$('.sw')) b.setAttribute('aria-pressed', b.dataset.color === state.color);
+  for (const b of $$('.preset')) b.setAttribute('aria-pressed', Number(b.dataset.size) === state.size);
+  $('#sizeRange').value = state.size; $('#sizeOut').textContent = state.size + ' px';
+  $('#speedBtn').textContent = state.rate + '×';
+  for (const b of $$('#speedPop .mi')) b.setAttribute('aria-checked', Number(b.dataset.rate) === state.rate);
+  $('#mFinger').setAttribute('aria-checked', state.fingerDraw);
+  updateHint();
+}
+let openPop = null, popDismiss = { ts: -1, id: '' };
+function showPop(pop, anchor, side) {
+  if (openPop === pop) { closePops(); return; }
+  closePops();
+  pop.hidden = false;
+  const a = anchor.getBoundingClientRect(), p = pop.getBoundingClientRect();
+  let x, y;
+  if (side === 'left') { x = a.left - p.width - 10; y = a.top + a.height / 2 - p.height / 2; }
+  else if (side === 'top') { x = a.left + a.width / 2 - p.width / 2; y = a.top - p.height - 10; }
+  else { x = a.right - p.width; y = a.bottom + 8; }
+  pop.style.left = clamp(x, 8, innerWidth - p.width - 8) + 'px';
+  pop.style.top = clamp(y, 8, innerHeight - p.height - 8) + 'px';
+  openPop = pop; pop._anchor = anchor; anchor.setAttribute('aria-expanded', 'true');
+}
+function closePops() { if (!openPop) return; openPop.hidden = true; if (openPop._anchor) openPop._anchor.setAttribute('aria-expanded', 'false'); openPop = null; }
+document.addEventListener('pointerdown', e => {
+  if (openPop && !openPop.contains(e.target) && !(openPop._anchor && openPop._anchor.contains(e.target))) { popDismiss = { ts: e.timeStamp, id: openPop.id }; closePops(); }
+}, true);
+
+/* ---------------------------------------------------------------- 10 export */
+function renderOverlayAt(W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  drawStrokes(c.getContext('2d'), state.strokes, { x: 0, y: 0, w: W, h: H });
+  return c;
+}
+async function exportPNG() {
+  if (!clip) return;
+  if (isPlaying()) video.pause();
+  setBusy('Saving frame…');
+  try {
+    await waitSeek(); await nextFrame();
+    const c = document.createElement('canvas'); c.width = clip.w; c.height = clip.h;
+    const g = c.getContext('2d');
+    g.drawImage(video, 0, 0, clip.w, clip.h);
+    drawStrokes(g, state.strokes, { x: 0, y: 0, w: clip.w, h: clip.h });
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    if (!blob) throw new Error('toBlob');
+    const f = frameOf(isPlaying() ? video.currentTime : logical) + 1;
+    showResult(blob, `${safeName(clip.name)}-frame-${f}.png`, 'image', `Frame ${f} at full resolution (${clip.w} × ${clip.h}), with your drawings.`);
+  } catch (e) { toast('The frame could not be saved. Try again after pausing on the frame.'); }
+  setBusy(null);
+}
+
+const REC_TYPES = ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
+let exportJob = null;
+/* Real-time export: a second, hidden copy of the video plays from the start;
+   every frame is painted to a canvas with the drawings on top, and the canvas
+   (plus the clip's audio) is recorded with MediaRecorder. */
+async function exportVideo() {
+  if (!clip || exportJob) return;
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    toast('This browser cannot record video. Update iPadOS, or save single frames as images.'); return;
+  }
+  if (isPlaying()) video.pause();
+  const job = exportJob = { cancelled: false, done: false, cleanup: [] };
+  const cleanup = () => { for (const fn of job.cleanup.splice(0)) { try { fn(); } catch (e) {} } exportJob = null; $('#exportModal').hidden = true; };
+  const fail = msg => { cleanup(); toast(msg); };
+
+  const k = Math.min(1, 1920 / Math.max(clip.w, clip.h));       // cap at 1080p-class for real-time encoding
+  const W = Math.max(2, Math.round(clip.w * k / 2) * 2), H = Math.max(2, Math.round(clip.h * k / 2) * 2);
+  const canvas = $('#xCanvas'); canvas.width = W; canvas.height = H;
+  const g = canvas.getContext('2d', { alpha: false });
+  const overlay = renderOverlayAt(W, H);
+  $('#xBar').style.width = '0%'; $('#xText').textContent = 'Starting…'; $('#exportModal').hidden = false;
+
+  const ev = document.createElement('video');
+  ev.playsInline = true; ev.setAttribute('playsinline', ''); ev.setAttribute('webkit-playsinline', ''); ev.preload = 'auto';
+  ev.style.cssText = 'width:8px;height:8px';
+  $('#xHolder').appendChild(ev);
+  job.cleanup.push(() => { try { ev.pause(); } catch (e) {} ev.removeAttribute('src'); ev.load(); ev.remove(); });
+  try { await loadInto(ev, clip.url); } catch (e) { return fail('The video could not be prepared for export.'); }
+  if (job.cancelled) return cleanup();
+
+  // Audio: route the hidden video into a recording destination (not the speakers).
+  let audioTracks = [], audioNote = '';
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const actx = new AC(); job.cleanup.push(() => actx.close());
+    const dest = actx.createMediaStreamDestination();
+    actx.createMediaElementSource(ev).connect(dest);
+    if (actx.state !== 'running') await Promise.race([actx.resume(), sleep(600)]);
+    if (actx.state === 'running') audioTracks = dest.stream.getAudioTracks(); else audioNote = ' Sound could not be included.';
+  } catch (e) { audioNote = ' Sound could not be included.'; }
+
+  const outFps = clamp(Math.round(clip.fps), 15, 60);
+  let stream;
+  try { stream = canvas.captureStream(outFps); } catch (e) { return fail('This browser cannot record the canvas.'); }
+  for (const t of audioTracks) stream.addTrack(t);
+  job.cleanup.push(() => stream.getTracks().forEach(t => t.stop()));
+
+  let rec = null, mime = '';
+  const bits = Math.round(clamp(W * H * outFps * 0.14, 2.5e6, 16e6));
+  for (const type of REC_TYPES) {
+    try {
+      if (type && !MediaRecorder.isTypeSupported(type)) continue;
+      rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: bits } : { videoBitsPerSecond: bits });
+      mime = type || rec.mimeType || 'video/mp4'; break;
+    } catch (e) { rec = null; }
+  }
+  if (!rec) return fail('This browser could not start a video recording.');
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onerror = () => { if (!job.done) { job.cancelled = true; try { rec.stop(); } catch (e) {} fail('Recording stopped unexpectedly. Safari sometimes fails here; try a shorter clip.'); } };
+  rec.onstop = () => {
+    if (job.cancelled) return;
+    job.done = true;
+    const type = (mime.split(';')[0] || 'video/mp4'), ext = type.includes('webm') ? 'webm' : 'mp4';
+    const blob = new Blob(chunks, { type });
+    cleanup();
+    if (!blob.size) { toast('The recording came out empty. Safari sometimes fails here; try again.'); return; }
+    showResult(blob, `${safeName(clip.name)}-annotated.${ext}`, 'video', `${W} × ${H}, ${ext.toUpperCase()}.` + audioNote);
+  };
+  $('#xCancel').onclick = () => { job.cancelled = true; try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} cleanup(); toast('Export cancelled'); };
+
+  const paint = () => { g.drawImage(ev, 0, 0, W, H); g.drawImage(overlay, 0, 0); };
+  const progress = () => {
+    const t = Math.min(ev.currentTime, clip.duration);
+    $('#xBar').style.width = (100 * t / clip.duration).toFixed(1) + '%';
+    $('#xText').textContent = `${fmtTime(t)} of ${fmtTime(clip.duration)}. Keep this screen open until it finishes.`;
+  };
+  const useRvfc = 'requestVideoFrameCallback' in ev;
+  const loop = () => {
+    if (job.cancelled || job.done || exportJob !== job) return;
+    paint(); progress();
+    if (useRvfc) ev.requestVideoFrameCallback(loop); else requestAnimationFrame(loop);
+  };
+  let finishing = false;
+  const finish = async () => {
+    if (finishing || job.cancelled) return; finishing = true;
+    try { paint(); } catch (e) {}
+    $('#xBar').style.width = '100%'; $('#xText').textContent = 'Finishing…';
+    await sleep(250);
+    try { if (rec.state !== 'inactive') rec.stop(); } catch (e) { fail('The recording could not be finished.'); }
+  };
+  ev.addEventListener('ended', finish);
+  // Safety net if 'ended' never fires (seen with some recorded files).
+  const guard = setInterval(() => { if (exportJob !== job) return clearInterval(guard); if (ev.currentTime >= clip.duration - 0.03 && !ev.seeking) finish(); }, 400);
+  job.cleanup.push(() => clearInterval(guard));
+
+  try { ev.currentTime = 0; } catch (e) {}
+  paint();
+  try { rec.start(); } catch (e) { return fail('This browser could not start a video recording.'); }
+  try { await ev.play(); }
+  catch (e) {
+    ev.muted = true; audioNote = ' Sound could not be included.';
+    try { await ev.play(); } catch (e2) { job.cancelled = true; try { rec.stop(); } catch (e3) {} return fail('The browser blocked playback for export. Tap Export again.'); }
+  }
+  loop();
+}
+
+function saveAnnotations() {
+  if (!clip) return;
+  const data = { format: 'usbc-video-annotations', version: 1, clip: { name: clip.name, width: clip.w, height: clip.h, duration: clip.duration, fps: clip.fps }, strokes: state.strokes };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  saveBlob(blob, `${safeName(clip.name)}-drawings.json`);
+}
+function sanitizeStroke(s) {
+  const num = v => typeof v === 'number' && isFinite(v), pt = a => Array.isArray(a) && a.length === 2 && a.every(num);
+  if (!s || typeof s.c !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(s.c) || !num(s.w)) return null;
+  const w = clamp(s.w, 0.0002, 0.25);
+  if (s.t === 'pen') { if (!Array.isArray(s.pts) || s.pts.length < 3 || s.pts.length % 3 || s.pts.length > 300000 || !s.pts.every(num)) return null; return { t: 'pen', c: s.c, w, pr: !!s.pr, pts: s.pts.slice() }; }
+  if (s.t === 'line') { if (!pt(s.a) || !pt(s.b)) return null; return { t: 'line', c: s.c, w, a: s.a.slice(), b: s.b.slice() }; }
+  if (s.t === 'angle') { if (!pt(s.a) || !pt(s.v) || !pt(s.b)) return null; return { t: 'angle', c: s.c, w, a: s.a.slice(), v: s.v.slice(), b: s.b.slice(), f: num(s.f) ? clamp(s.f, 0.004, 0.2) : 0.016, r: num(s.r) ? clamp(s.r, 0.004, 0.3) : 0.03 }; }
+  return null;
+}
+async function loadAnnotations(file) {
+  if (!file || !clip) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.format !== 'usbc-video-annotations' || !Array.isArray(data.strokes)) throw new Error('format');
+    const list = data.strokes.slice(0, 5000).map(sanitizeStroke).filter(Boolean);
+    pendingAngle = null; commit(list);
+    toast(list.length ? `Loaded ${list.length} drawing${list.length === 1 ? '' : 's'}` : 'That file has no drawings in it', list.length ? { action: 'Undo', onAction: undo } : undefined);
+  } catch (e) { toast('That file is not a drawings file saved from this app.'); }
+}
+/* When this page is hosted as a Claude artifact, files are saved through the
+   host's download feature (normal <a download> links are blocked there). */
+let hostDownloads = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(n => { hostDownloads = n; if (n) $('#rShare').hidden = true; }, () => {}); } catch (e) {}
+async function download(blob, name) {
+  if (hostDownloads) {
+    try { await hostDownloads.save({ filename: name, data: blob }); }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return;
+      if (c === 'rate_limited') toast('A save is already waiting for you to confirm.');
+      else if (c === 'host_unavailable') toast('This app cannot save files. Open the page in Safari to save it.');
+      else toast('The file could not be saved here (' + (c || 'unknown error') + ').');
+    }
+    return;
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function canShareFile(file) { try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } }
+function saveBlob(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (!hostDownloads && matchMedia('(pointer:coarse)').matches && canShareFile(file)) navigator.share({ files: [file] }).catch(err => { if (err && err.name !== 'AbortError') download(blob, name); });
+  else download(blob, name);
+}
+
+/* --------------------------------------------------------------- 11 dialogs */
+let toastTimer = 0;
+function toast(msg, opts) {
+  const el = $('#toast'), btn = $('#toastAction');
+  $('#toastText').textContent = msg;
+  if (opts && opts.action) { btn.hidden = false; btn.textContent = opts.action; btn.onclick = () => { el.classList.remove('show'); opts.onAction(); }; }
+  else { btn.hidden = true; btn.onclick = null; }
+  el.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), opts && opts.action ? 6000 : 4200);
+}
+function setBusy(text) { $('#busy').hidden = !text; if (text) $('#busyText').textContent = text; }
+function confirmDialog({ title, body, ok = 'OK', danger = false }) {
+  return new Promise(res => {
+    const m = $('#confirmModal'), okB = $('#cOk'), noB = $('#cCancel');
+    $('#cTitle').textContent = title; $('#cBody').textContent = body; okB.textContent = ok;
+    okB.className = 'btn ' + (danger ? 'btn-danger' : 'btn-gold');
+    const done = v => { m.hidden = true; okB.onclick = noB.onclick = m.onclick = null; m._esc = null; res(v); };
+    okB.onclick = () => done(true); noB.onclick = () => done(false);
+    m.onclick = e => { if (e.target === m) done(false); }; m._esc = () => done(false);
+    m.hidden = false; okB.focus();
+  });
+}
+let resultUrl = null;
+function showResult(blob, name, kind, body) {
+  const m = $('#resultModal'), pv = $('#rPreview');
+  if (resultUrl) URL.revokeObjectURL(resultUrl);
+  resultUrl = URL.createObjectURL(blob);
+  $('#rTitle').textContent = kind === 'image' ? 'Image ready' : 'Video ready';
+  $('#rBody').textContent = body;
+  pv.innerHTML = '';
+  const el = document.createElement(kind === 'image' ? 'img' : 'video');
+  el.className = 'preview'; el.src = resultUrl;
+  if (kind === 'video') { el.controls = true; el.playsInline = true; el.setAttribute('playsinline', ''); } else el.alt = 'Exported frame';
+  pv.appendChild(el);
+  const file = new File([blob], name, { type: blob.type }), share = $('#rShare');
+  share.hidden = !!hostDownloads || !canShareFile(file);
+  share.onclick = () => navigator.share({ files: [file] }).catch(err => { if (err && err.name !== 'AbortError') toast('Sharing did not work here. Use Download instead.'); });
+  $('#rDownload').onclick = () => download(blob, name);
+  $('#rDownload').className = 'btn ' + (share.hidden ? 'btn-gold' : '');
+  $('#rDownload').textContent = hostDownloads ? 'Save to iPad' : 'Download';
+  const close = () => { m.hidden = true; pv.innerHTML = ''; if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; } m._esc = null; };
+  $('#rDone').onclick = close; m._esc = close;
+  m.hidden = false;
+}
+async function leaveClip(viaBin) {
+  if (!clip) return;
+  if (state.strokes.length || viaBin) {
+    const ok = await confirmDialog(state.strokes.length
+      ? { title: 'Discard this clip?', body: 'Your drawings on it will be lost. Save them from the Export menu first if you want to keep them.', ok: 'Discard clip', danger: true }
+      : { title: 'Close this clip?', body: 'The video itself stays in Photos or Files.', ok: 'Close clip' });
+    if (!ok) return;
+  }
+  closeClip();
+}
+
+/* ---------------------------------------------------------------- 12 wiring */
+// Start screen
+$('#chooseBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; openFile(f); });
+$('#jsonInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadAnnotations(f); });
+for (const type of ['dragenter', 'dragover']) document.addEventListener(type, e => { e.preventDefault(); if (!clip) startEl.classList.add('dragover'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) startEl.classList.remove('dragover'); });
+document.addEventListener('drop', e => {
+  e.preventDefault(); startEl.classList.remove('dragover');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+  if (clip && /json$/i.test(f.name)) loadAnnotations(f); else if (!clip) openFile(f);
+});
+
+// Top bar
+$('#backBtn').addEventListener('click', () => leaveClip(false));
+$('#binBtn').addEventListener('click', () => leaveClip(true));
+const titleBtn = $('#titleBtn'), titleInput = $('#titleInput');
+titleBtn.addEventListener('click', () => { titleInput.value = clip.name; titleBtn.hidden = true; titleInput.hidden = false; titleInput.focus(); titleInput.select(); });
+function endRename(save) {
+  if (titleInput.hidden) return;
+  if (save && clip) { const v = titleInput.value.trim(); if (v) { clip.name = v; $('#titleText').textContent = v; document.title = v + ' · USBC Video Analysis'; } }
+  titleInput.hidden = true; titleBtn.hidden = false;
+}
+titleInput.addEventListener('keydown', e => { if (e.key === 'Enter') endRename(true); else if (e.key === 'Escape') endRename(false); e.stopPropagation(); });
+titleInput.addEventListener('blur', () => endRename(true));
+$('#exportBtn').addEventListener('click', e => showPop($('#exportPop'), e.currentTarget, 'below'));
+$('#mPng').addEventListener('click', () => { closePops(); exportPNG(); });
+$('#mVideo').addEventListener('click', () => { closePops(); exportVideo(); });
+$('#mSave').addEventListener('click', () => { closePops(); if (!state.strokes.length) toast('There are no drawings to save yet.'); else saveAnnotations(); });
+$('#mLoad').addEventListener('click', () => { closePops(); $('#jsonInput').click(); });
+$('#mFinger').addEventListener('click', () => { state.fingerDraw = !state.fingerDraw; updateToolbar(); });
+
+// Stage
+stage.addEventListener('pointerdown', onStageDown);
+stage.addEventListener('pointermove', onStageMove);
+stage.addEventListener('pointerup', onStageUp);
+stage.addEventListener('pointercancel', onStageUp);
+stage.addEventListener('pointerleave', e => { if (pendingAngle && !draw && e.pointerType !== 'touch' && pendingAngle.b) { pendingAngle.b = null; invalidate('live'); } });
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('wheel', e => { if (!clip) return; e.preventDefault(); const p = localPoint(e); zoomAt(view.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022)), p.x, p.y); }, { passive: false });
+$('#zoomPill').addEventListener('click', () => { view.zoom = 1; view.panX = view.panY = 0; applyView(); });
+$('#zoomIn').addEventListener('click', () => zoomAt(view.zoom * 1.25, stageW / 2, stageH / 2));
+$('#zoomOut').addEventListener('click', () => zoomAt(view.zoom / 1.25, stageW / 2, stageH / 2));
+const zTrack = $('#zoomTrack');
+const zFromEvent = e => { const r = zTrack.getBoundingClientRect(); zoomAt(Math.pow(MAX_ZOOM, clamp(1 - (e.clientY - r.top - 10) / (r.height - 20), 0, 1)), stageW / 2, stageH / 2); };
+zTrack.addEventListener('pointerdown', e => { e.stopPropagation(); try { zTrack.setPointerCapture(e.pointerId); } catch (err) {} zTrack._on = true; zFromEvent(e); });
+zTrack.addEventListener('pointermove', e => { if (zTrack._on) zFromEvent(e); });
+for (const t of ['pointerup', 'pointercancel']) zTrack.addEventListener(t, () => { zTrack._on = false; });
+zTrack.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') { zoomAt(view.zoom * 1.1, stageW / 2, stageH / 2); e.preventDefault(); e.stopPropagation(); }
+  else if (e.key === 'ArrowDown') { zoomAt(view.zoom / 1.1, stageW / 2, stageH / 2); e.preventDefault(); e.stopPropagation(); }
+});
+
+// Toolbar
+$('#drawToggle').addEventListener('click', () => setDrawMode(!state.drawMode));
+for (const b of $$('.tool')) b.addEventListener('click', () => {
+  const was = state.tool === b.dataset.tool && state.drawMode;
+  setTool(b.dataset.tool);
+  if (b.dataset.tool === 'eraser') { if (was && openPop === $('#eraserPop')) closePops(); else { closePops(); showPop($('#eraserPop'), b, 'left'); } }
+});
+$('#eraseStrokes').addEventListener('click', () => { setTool('eraser'); closePops(); });
+$('#eraseAll').addEventListener('click', () => { closePops(); clearAll(); });
+for (const b of $$('.sw')) b.addEventListener('click', () => { state.color = b.dataset.color; if (state.tool === 'eraser') state.tool = 'pen'; if (!state.drawMode) state.drawMode = true; updateToolbar(); });
+const presets = $('#presets');
+for (const s of SIZE_PRESETS) {
+  const b = document.createElement('button'); b.className = 'preset'; b.dataset.size = s; b.setAttribute('aria-label', s + ' pixels');
+  const i = document.createElement('i'); i.style.width = i.style.height = (s + 3) + 'px'; b.appendChild(i);
+  b.addEventListener('click', () => { state.size = s; updateToolbar(); });
+  presets.appendChild(b);
+}
+$('#sizeRange').addEventListener('input', e => { state.size = Number(e.target.value); updateToolbar(); });
+$('#sizeBtn').addEventListener('click', e => showPop($('#sizePop'), e.currentTarget, 'left'));
+$('#clearBtn').addEventListener('click', clearAll);
+$('#undoBtn').addEventListener('click', undo);
+$('#redoBtn').addEventListener('click', redo);
+
+// Transport
+$('#playBtn').addEventListener('click', togglePlay);
+function holdRepeat(btn, fn) {                      // tap = one frame, hold = keep stepping
+  let t1 = 0, t2 = 0, fired = false;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); };
+  btn.addEventListener('pointerdown', e => { if (e.button) return; fired = true; fn(); stop(); t1 = setTimeout(() => { t2 = setInterval(fn, 80); }, 380); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(t, stop);
+  btn.addEventListener('click', () => { if (!fired) fn(); fired = false; });   // keyboard activation
+}
+holdRepeat($('#prevBtn'), () => stepFrame(-1));
+holdRepeat($('#nextBtn'), () => stepFrame(1));
+$('#speedBtn').addEventListener('click', e => showPop($('#speedPop'), e.currentTarget, 'top'));
+for (const b of $$('#speedPop .mi')) b.addEventListener('click', () => { state.rate = Number(b.dataset.rate); video.defaultPlaybackRate = video.playbackRate = state.rate; closePops(); updateToolbar(); });
+stripEl.addEventListener('pointerdown', onStripDown);
+stripEl.addEventListener('pointermove', onStripMove);
+stripEl.addEventListener('pointerup', onStripUp);
+stripEl.addEventListener('pointercancel', onStripUp);
+stripEl.addEventListener('wheel', e => {
+  if (!clip) return; e.preventDefault();
+  if (isPlaying()) video.pause();
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  setTime(snapTime(clamp(logical + d / strip.pps, 0, clip.duration)));
+}, { passive: false });
+
+// Keyboard (desktop)
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    for (const m of $$('.modal')) if (!m.hidden && m._esc) { m._esc(); return; }
+    if (openPop) { closePops(); return; }
+    if (pendingAngle) { pendingAngle = null; updateHint(); invalidate('live'); }
+    return;
+  }
+  if (!clip || e.target.matches('input,textarea,select') || $$('.modal').some(m => !m.hidden)) return;
+  const mod = e.metaKey || e.ctrlKey;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(e.shiftKey ? -10 : -1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(e.shiftKey ? 10 : 1); }
+  else if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+  else if (!mod && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === 'd') setTool('pen'); else if (k === 'l') setTool('line'); else if (k === 'a') setTool('angle'); else if (k === 'e') setTool('eraser');
+  }
+});
+
+// Housekeeping
+$('#rotateClose').addEventListener('click', () => document.body.classList.add('no-rotate-hint'));
+document.addEventListener('gesturestart', e => e.preventDefault());        // stop Safari page zoom
+document.addEventListener('dblclick', e => e.preventDefault());
+window.addEventListener('beforeunload', e => { if (clip && state.strokes.length) { e.preventDefault(); e.returnValue = ''; } });
+if ('ResizeObserver' in window) { new ResizeObserver(() => { if (clip) layout(); }).observe(stage); new ResizeObserver(() => { if (clip) layoutStrip(); }).observe(stripEl); }
+window.addEventListener('resize', () => { if (clip) layout(); });
+window.addEventListener('orientationchange', () => setTimeout(() => { if (clip) layout(); }, 250));
+document.addEventListener('visibilitychange', () => { if (document.hidden && clip && isPlaying() && !exportJob) video.pause(); });
+updateToolbar(); afterStrokesChange();
+
+// Offline support when self-hosted (GitHub Pages / Netlify). Skipped inside Claude, where service workers are not allowed.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window && !/claude\.ai$|claudeusercontent/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// Small read-only handle for automated tests and for poking at state in the console.
+window.__usbc = {
+  get clip() { return clip; }, get strokes() { return state.strokes; }, get view() { return { ...view }; },
+  get time() { return isPlaying() ? video.currentTime : logical; }, get frame() { return clip ? frameOf(isPlaying() ? video.currentTime : logical) : 0; },
+  get playing() { return isPlaying(); }, get thumbs() { return strip.thumbs.filter(Boolean).length + '/' + strip.n; },
+  videoRect, angleDegrees, openFile
+};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+tests/samples/
+tests/shots/
+__pycache__/
+.DS_Store
