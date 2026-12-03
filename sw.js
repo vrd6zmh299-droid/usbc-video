@@ -2,7 +2,7 @@
    The app opens from the cache straight away, then fetches the latest files
    in the background so the next launch is up to date.
    Bump VERSION whenever the list of files changes. */
-const VERSION = 'usbc-video-v6';
+const VERSION = 'usbc-video-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

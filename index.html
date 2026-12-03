@@ -232,6 +232,7 @@ svg{display:block}
 .tbtn .caret{position:absolute;right:1px;bottom:5px;width:10px;height:10px;stroke-width:2.6}
 #drawToggle .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--text-dim);color:var(--text)}
 #drawToggle[aria-pressed="true"] .dot{background:var(--white);border-color:var(--white);color:var(--navy-950)}
+#fingerBtn[aria-pressed="true"]{color:var(--gold);box-shadow:inset 0 0 0 1.6px var(--gold)}
 #drawToggle .ic{width:19px;height:19px}
 .tsep{flex:0 0 1px;width:36px;background:var(--hair);margin:5px 0}
 .tgrow{flex:1 1 4px}
@@ -466,6 +467,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M10 9.2v5.6l5-2.8z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19.5h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 19.5h14"/></symbol>
+  <symbol id="i-finger" viewBox="0 0 24 24"><path d="M9.5 12V5a1.6 1.6 0 013.2 0v6M12.7 10.5a1.6 1.6 0 013.2 0V12M15.9 11.5a1.6 1.6 0 013.1 0v3a6.5 6.5 0 01-6.5 6.5h-.8a6 6 0 01-4.7-2.3l-2.6-3.4a1.6 1.6 0 012.5-2l2.4 2.7"/></symbol>
   <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="1.6"/><rect x="13" y="5" width="8" height="14" rx="1.6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
@@ -533,6 +535,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 
   <aside id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
     <button id="drawToggle" class="tbtn" aria-pressed="true" aria-label="Drawing on or off" title="Drawing on/off"><span class="dot"><svg class="ic"><use href="#i-pencil"/></svg></span></button>
+    <button id="fingerBtn" class="tbtn" aria-pressed="false" aria-label="Draw with a finger" title="Draw with a finger"><svg class="ic"><use href="#i-finger"/></svg></button>
     <span class="tsep"></span>
     <button class="tbtn tool" data-tool="pen" aria-pressed="true" aria-label="Freehand" title="Freehand (D)"><svg class="ic"><use href="#i-free"/></svg></button>
     <button class="tbtn tool" data-tool="line" aria-pressed="false" aria-label="Straight line" title="Line (L)"><svg class="ic"><use href="#i-line"/></svg></button>
@@ -610,8 +613,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <div class="psep"></div>
   <button class="mi" id="mSave" role="menuitem"><svg class="ic"><use href="#i-down"/></svg>Save drawings and markers to a file</button>
   <button class="mi" id="mLoad" role="menuitem"><svg class="ic"><use href="#i-up"/></svg>Load drawings and markers from a file</button>
-  <div class="psep"></div>
-  <button class="mi" id="mFinger" role="menuitemcheckbox" aria-checked="false">Draw with a finger<span class="switch"></span></button>
 </div>
 
 <!-- Modals -->
@@ -745,6 +746,23 @@ const state = {
   strokes: [], history: [[]], hIndex: 0,
   markers: [], seats: 8, seatMode: false, timeScale: 1
 };
+/* Finger drawing. Default: fingers draw until an Apple Pencil is used on this
+   device; from then on fingers pan and zoom (palm rejection), unless the coach
+   turns finger drawing on with the hand button. The choice is remembered. */
+const prefs = {
+  get(k) { try { return localStorage.getItem('usbc-' + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('usbc-' + k, v); } catch (e) {} }
+};
+let penSeen = prefs.get('pen-seen') === '1';
+{ const f = prefs.get('finger'); state.fingerDraw = f === 'on' ? true : f === 'off' ? false : !penSeen; }
+function notePen() {
+  if (penSeen) return;
+  penSeen = true; prefs.set('pen-seen', '1');
+  if (prefs.get('finger') == null && state.fingerDraw) {
+    state.fingerDraw = false; updateToolbar();
+    toast('Apple Pencil found: fingers now move and zoom. Tap the hand button to draw with a finger again.');
+  }
+}
 function restoreMarkers(rec) {
   state.markers = rec ? sanitizeMarkers(rec.markers) : [];
   state.seats = rec && [2, 4, 8].includes(rec.seats) ? rec.seats : 8;
@@ -1419,7 +1437,7 @@ function onStageDown(e) {
     return;
   }
   if (e.pointerType === 'pen') {
-    lastPen = now;
+    lastPen = now; notePen();
     if (touches.size) {                                            // palm landed first: undo its pan
       if (touchStart && now - touchStart.t < 400) { Object.assign(view, touchStart.view); applyView(); }
       for (const id of touches.keys()) ignored.add(id);
@@ -2129,7 +2147,8 @@ function updateToolbar() {
   $('#sizeRange').value = state.size; $('#sizeOut').textContent = state.size + ' px';
   $('#speedBtn').textContent = state.rate + '×';
   for (const b of $$('#speedPop .mi')) b.setAttribute('aria-checked', Number(b.dataset.rate) === state.rate);
-  $('#mFinger').setAttribute('aria-checked', state.fingerDraw);
+  const fb = $('#fingerBtn'); fb.setAttribute('aria-pressed', String(state.fingerDraw));
+  fb.title = state.fingerDraw ? 'Finger drawing is on: one finger draws, two fingers move and zoom' : 'Finger drawing is off: fingers move and zoom';
   updateHint();
 }
 let openPop = null, popDismiss = { ts: -1, id: '' };
@@ -2561,7 +2580,12 @@ $('#mPng').addEventListener('click', () => { closePops(); exportPNG(); });
 $('#mVideo').addEventListener('click', () => { closePops(); exportVideo(); });
 $('#mSave').addEventListener('click', () => { closePops(); if (!state.strokes.length && !state.markers.length) toast('There are no drawings or markers to save yet.'); else saveAnnotations(); });
 $('#mLoad').addEventListener('click', () => { closePops(); $('#jsonInput').click(); });
-$('#mFinger').addEventListener('click', () => { state.fingerDraw = !state.fingerDraw; updateToolbar(); });
+$('#fingerBtn').addEventListener('click', () => {
+  state.fingerDraw = !state.fingerDraw; prefs.set('finger', state.fingerDraw ? 'on' : 'off');
+  if (state.fingerDraw && !state.drawMode) setDrawMode(true);
+  updateToolbar();
+  toast(state.fingerDraw ? 'Finger drawing on. Use two fingers to move and zoom.' : 'Finger drawing off. Fingers move and zoom; draw with Apple Pencil.');
+});
 
 // Stage
 stage.addEventListener('pointerdown', onStageDown);
@@ -2687,7 +2711,7 @@ window.__usbc = {
   get markers() { return state.markers; }, get markersB() { return cmp.markers; }, get focusB() { return focus.b; },
   get stripTime() { return strip.time; }, get stripBTime() { return stripB.time; }, get pps() { return strip.pps; }, get ppsB() { return stripB.pps; },
   strokeStats, seatClusters,
-  get recording() { return vo.on; },
+  get recording() { return vo.on; }, get fingerDraw() { return state.fingerDraw; },
   get cmp() { return { on: cmp.on, mode: cmp.offset !== undefined ? cmp.mode : '', offset: cmp.offset, bTime: videoB.currentTime, bPaused: videoB.paused, name: cmp.name }; }, videoRect, angleDegrees, openFile, saveNow, LIB
 };
 })();

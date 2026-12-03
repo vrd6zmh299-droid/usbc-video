@@ -30,6 +30,9 @@ After the first visit it opens offline.
 Voice-over needs the microphone, which only works when the app is opened from
 its own link (GitHub Pages, Netlify), not inside another app's frame.
 
+Fingers draw until an Apple Pencil is used; after that fingers move and zoom.
+The hand button in the toolbar switches finger drawing on or off.
+
 Shortcuts with a keyboard: Space play/pause, ←/→ one frame (Shift for 10),
 C catch, F finish, D/L/A/E tools, Cmd/Ctrl+Z undo.
 
