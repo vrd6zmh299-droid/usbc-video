@@ -109,7 +109,7 @@ svg{display:block}
   padding:18px 18px 14px;border-radius:20px;background:rgba(18,41,79,.62);border:1px solid var(--hair);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
-.lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lib-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lib-head h2{margin:0;font-size:20px;font-weight:700}
 .lib-usage{font-size:13px;color:var(--text-dim)}
 .crew-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -2px 12px;padding:2px}
@@ -260,7 +260,7 @@ svg{display:block}
   flex:1;min-width:0;position:relative;border-radius:10px;touch-action:none;cursor:ew-resize;
   background:rgba(255,255,255,.035);
 }
-#stripC{
+#stripC,#stripBC{
   position:absolute;left:0;top:0;width:100%;height:100%;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
           mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
@@ -327,7 +327,14 @@ svg{display:block}
 .cmp-b b{color:var(--white);font-weight:650}
 .cmptag{top:12px;padding:6px 12px;border-radius:14px;background:rgba(10,26,51,.82);font-size:13px;font-weight:650;pointer-events:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage.cmp-side .cmpbar{top:auto;bottom:12px}
-body.cmp-side #toast{bottom:calc(196px + var(--sab))}
+body.cmp-side #toast{bottom:auto;top:calc(var(--sat) + var(--top-h) + 64px)}
+#mkBadgeB{top:58px;bottom:auto}
+.transport-b{height:50px;margin-top:6px}
+.rowlab{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;background:var(--navy-850);font-weight:700;font-size:17px;line-height:1.1}
+.rowlab small{font-size:11.5px;font-weight:600;color:var(--text-dim)}
+.cmp-on .strip.focus{box-shadow:0 0 0 2px var(--gold)}
+.cmptag.focus{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+@media (max-width:640px){.rowlab{width:60px}}
 .cmp-list{display:grid;gap:8px;max-height:46vh;overflow-y:auto;margin:0 0 16px;overscroll-behavior:contain}
 .cmp-row{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:center;padding:6px;border-radius:12px;background:var(--navy-850);text-align:left}
 .cmp-row:active{background:var(--navy-700)}
@@ -468,16 +475,17 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <div class="start-card">
     <h1 class="wordmark">USBC</h1>
     <p class="club">University of Surrey Boat Club</p>
-    <p class="tagline">Go through a clip frame by frame and draw on the footage.</p>
+    <p class="tagline">Go through a clip frame by frame and draw on the footage. Pick several videos at once to add them all to your clips.</p>
     <button id="chooseBtn" class="btn btn-gold btn-xl">Choose video</button>
     <p class="start-note">Videos stay on this device.<span class="drop-hint"> You can also drop a file anywhere on this page.</span></p>
   </div>
   <section id="library" class="library" hidden aria-labelledby="libTitle">
-    <div class="lib-head"><h2 id="libTitle">Your clips</h2><span id="libUsage" class="lib-usage"></span></div>
+    <div class="lib-head"><h2 id="libTitle">Your clips</h2><span id="libUsage" class="lib-usage"></span><button id="addMany" class="btn btn-gold" style="min-height:38px;padding:0 14px;margin-left:auto">Add videos</button></div>
     <div id="crewChips" class="crew-chips" role="group" aria-label="Show clips for a crew"></div>
     <div id="libGrid" class="lib-grid"></div>
   </section>
-  <input id="fileInput" type="file" accept="video/*,.mov,.mp4,.m4v,.3gp,.webm" hidden>
+  <input id="fileInput" type="file" accept="video/*,.mov,.mp4,.m4v,.3gp,.webm" multiple hidden>
+  <input id="bankInput" type="file" accept="video/*,.mov,.mp4,.m4v,.3gp,.webm" multiple hidden>
   <input id="jsonInput" type="file" accept="application/json,.json" hidden>
 </main>
 
@@ -506,11 +514,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     <div id="hint" class="stage-ui hint" hidden></div>
     <div id="mkBadge" class="stage-ui mkbadge" hidden aria-live="polite"><i></i><span></span></div>
     <div id="cmpTag" class="stage-ui cmptag" hidden></div>
+    <div id="mkBadgeB" class="stage-ui mkbadge" hidden aria-live="polite"><i></i><span></span></div>
     <div id="recPill" class="stage-ui recpill" hidden><i></i><span id="recTime" class="tc">0:00</span></div>
     <div id="cmpBar" class="stage-ui cmpbar" hidden role="group" aria-label="Comparison controls">
-      <span class="cmp-b">B <b id="cmpTime" class="tc">0:00.00</b></span>
-      <button id="cmpPrev" aria-label="Move clip B back one frame" title="Clip B back one frame"><svg class="ic"><use href="#i-prev"/></svg></button>
-      <button id="cmpNext" aria-label="Move clip B forward one frame" title="Clip B forward one frame"><svg class="ic"><use href="#i-next"/></svg></button>
       <button id="cmpAlign" title="Line up the catch nearest this frame with clip B's">Line up catches</button>
       <div class="seg" id="cmpMode"><button data-v="side" aria-pressed="true">Side by side</button><button data-v="overlay" aria-pressed="false">Overlay</button></div>
       <input id="cmpOpacity" type="range" min="0.15" max="0.85" step="0.05" value="0.5" aria-label="How strongly clip B shows through" hidden>
@@ -568,6 +574,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
         <div class="playhead"></div>
       </div>
       <button id="nextBtn" class="stepbtn" aria-label="Forward one frame" title="Forward one frame (→)"><svg class="ic"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="transport transport-b" id="rowB" hidden>
+      <span class="rowlab">B<small id="bTime" class="tc">0:00.00</small></span>
+      <button id="prevB" class="stepbtn" aria-label="Clip B back one frame" title="Clip B back one frame"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <div id="stripB" class="strip" role="slider" tabindex="0" aria-label="Scrub clip B on its own" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <canvas id="stripBC" style="position:absolute;left:0;top:0;width:100%;height:100%"></canvas>
+        <div class="playhead"></div>
+      </div>
+      <button id="nextB" class="stepbtn" aria-label="Clip B forward one frame" title="Clip B forward one frame"><svg class="ic"><use href="#i-next"/></svg></button>
     </div>
   </footer>
 </div>
@@ -637,6 +652,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <div id="busy" hidden><div><i></i><span id="busyText">Preparing video…</span></div></div>
 <video id="aux" class="offstage" muted playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
 <div id="xHolder" class="offstage" aria-hidden="true"></div>
+<video id="auxB" class="offstage" muted playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
 
 <script>
 /* ============================================================================
@@ -758,6 +774,10 @@ function tick(ts) {
   const dt = lastTs ? Math.min(64, ts - lastTs) : 16; lastTs = ts;
   if (inertia.active) stepInertia(dt);
   if (clip && isPlaying() && !scrub.active && !inertia.active) { strip.time = video.currentTime; dirty.strip = dirty.time = true; }
+  if (cmp.on && !scrubB.active && !stripB.drag) {
+    const bt = isPlaying() && !videoB.paused ? videoB.currentTime : bTarget().t;
+    if (Math.abs(stripB.time - bt) > 1e-6) { stripB.time = bt; dirty.strip = true; }
+  }
   if (dirty.ink) { dirty.ink = false; renderInk(); }
   if (dirty.live) { dirty.live = false; renderLive(); }
   if (dirty.strip) { dirty.strip = false; drawStrip(); }
@@ -875,6 +895,52 @@ async function addToLibrary(blob) {
     if (clip === c) { c.saved = false; toast('This clip could not be kept in your library (not enough space). It works until you close it.'); }
     try { await LIB.del(c.id); } catch (e2) {}
   }
+}
+
+/* ---- the video bank: add many clips at once without opening them ---- */
+function thumbFrom(el) {
+  try {
+    const W = 360, H = Math.round(W * el.videoHeight / el.videoWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').drawImage(el, 0, 0, W, H);
+    return new Promise(r => c.toBlob(r, 'image/jpeg', 0.78));
+  } catch (e) { return Promise.resolve(null); }
+}
+/* Adds each file to the library. Returns the new records (in order); files that
+   cannot be opened are skipped and counted. Clips get the crew being viewed. */
+async function importToLibrary(files, opts = {}) {
+  const el = document.createElement('video');
+  el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto'; el.style.cssText = 'width:8px;height:8px';
+  $('#xHolder').appendChild(el);
+  const added = []; let failed = 0, full = false;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (!opts.quiet) setBusy(files.length > 1 ? `Adding video ${i + 1} of ${files.length}…` : 'Adding video…');
+    let url = null;
+    try {
+      url = await loadWithFallbacks(el, f);
+      let d = el.duration; if (!isFinite(d)) d = await fixDuration(el);
+      if (!el.videoWidth || !(d > 0)) throw new Error('novideo');
+      await seekEl(el, Math.min(0.1, d / 2)); await nextFrame();
+      const rec = { id: newId(), name: stripExt(f.name) || 'Clip', crew: opts.crew != null ? opts.crew : libCrew, created: Date.now() + i, updated: Date.now() + i,
+        duration: d, w: el.videoWidth, h: el.videoHeight, fps: 30, fpsKnown: false, size: f.size, thumb: await thumbFrom(el),
+        strokes: [], markers: [], seats: 8, seatMode: false, timeScale: 1 };
+      try { await LIB.putMedia(rec.id, f); await LIB.put(rec); }
+      catch (e) { try { await LIB.del(rec.id); } catch (e2) {} full = true; break; }
+      added.push(rec);
+    } catch (e) { failed++; }
+    finally { if (url) URL.revokeObjectURL(url); el.removeAttribute('src'); el.load(); }
+  }
+  el.remove();
+  if (!opts.quiet) setBusy(null);
+  try { if (added.length && navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if (!opts.quiet) {
+    let msg = added.length ? `Added ${added.length} video${added.length === 1 ? '' : 's'} to your clips` : 'No videos were added';
+    if (failed) msg += `. ${failed} could not be opened in this browser`;
+    if (full) msg += '. The iPad ran out of space for more';
+    toast(msg + '.');
+  }
+  renderLibrary();
+  return added;
 }
 
 /* Safari on iPad can refuse a camera-roll clip handed over as a "video/quicktime"
@@ -1339,7 +1405,8 @@ function onStageDown(e) {
   // The tap that closes a menu is swallowed (except the eraser menu, so erasing can start at once).
   if (popDismiss.ts === e.timeStamp && popDismiss.id !== 'eraserPop') return;
   const p = localPoint(e), now = performance.now();
-  if (cmp.on && cmp.mode === 'side' && p.x > area.x + area.w) return;
+  if (cmp.on && cmp.mode === 'side' && p.x > area.x + area.w) { setFocus(true); return; }
+  if (cmp.on && focus.b) setFocus(false);
   if (e.pointerType === 'touch') {
     if ((draw && draw.ptype === 'pen') || now - lastPen < PALM_MS) { ignored.add(e.pointerId); return; }
     if (touches.size === 0) touchStart = { t: now, view: { ...view } };
@@ -1469,30 +1536,43 @@ video.addEventListener('error', () => { if (clip) { toast('Playback stopped: the
 const MK = { c: { name: 'Catch', color: '#30D158' }, f: { name: 'Finish', color: '#5AB0FF' }, s: { name: 'Seat catch', color: '#FFFFFF' } };
 const seatName = n => n === 1 ? 'Bow' : n === state.seats ? 'Stroke' : String(n);
 const curFrame = () => frameOf(isPlaying() ? video.currentTime : logical);
+/* Marker actions apply to the active clip: A, or B while comparing (focus.b). */
+const focus = { b: false };
+const TA = {
+  name: 'A',
+  get markers() { return state.markers; }, set markers(v) { state.markers = v; },
+  get ts() { return state.timeScale; }, set ts(v) { state.timeScale = v; },
+  get fps() { return clip.fps; },
+  frameOf: t => frameOf(t), timeOfFrame: f => timeOfFrame(f), cur: () => curFrame(), save: () => scheduleSave()
+};
+const tgt = () => (cmp.on && focus.b) ? TB : TA;
+const markLabel = m => m.k === 's' ? seatName(m.seat) + ' catch' : MK[m.k].name;
+let dragTipShown = false;
 function toggleMarker(k, seat) {
   if (!clip) return;
-  const f = curFrame(), t = timeOfFrame(f), before = state.markers;
-  const i = before.findIndex(m => m.k === k && frameOf(m.t) === f && (k !== 's' || m.seat === seat));
+  const T = tgt(), f = T.cur(), t = T.timeOfFrame(f), before = T.markers;
+  const i = before.findIndex(m => m.k === k && T.frameOf(m.t) === f && (k !== 's' || m.seat === seat));
   if (i >= 0) {
-    state.markers = before.filter((_, j) => j !== i);
-    toast((k === 's' ? seatName(seat) + ' catch' : MK[k].name) + ' mark removed', { action: 'Undo', onAction: () => setMarkers(before) });
+    T.markers = before.filter((_, j) => j !== i);
+    toast(markLabel(before[i]) + ' mark removed', { action: 'Undo', onAction: () => setMarkers(before, T) });
   } else {
     // A seat can only catch once per stroke: replace its mark if one is within the same stroke window.
     let list = before;
-    if (k === 's') list = before.filter(m => !(m.k === 's' && m.seat === seat && Math.abs(m.t - t) * state.timeScale < 0.4));
-    state.markers = [...list, k === 's' ? { t, k, seat } : { t, k }].sort((a, b) => a.t - b.t);
+    if (k === 's') list = before.filter(m => !(m.k === 's' && m.seat === seat && Math.abs(m.t - t) * T.ts < 0.4));
+    T.markers = [...list, k === 's' ? { t, k, seat } : { t, k }].sort((a, b) => a.t - b.t);
+    if (!dragTipShown) { dragTipShown = true; toast('Marked. To adjust it, hold its pin on the timeline and drag.'); }
   }
-  afterMarkersChange();
+  afterMarkersChange(T);
 }
-function setMarkers(list) { state.markers = list; afterMarkersChange(); }
-function afterMarkersChange() {
-  scheduleSave(); dirty.strip = dirty.time = true; invalidate();
+function setMarkers(list, T = tgt()) { T.markers = list; afterMarkersChange(T); }
+function afterMarkersChange(T = tgt()) {
+  T.save(); dirty.strip = dirty.time = true; invalidate();
   updateStrokesChip();
   if (openPop === $('#strokesPop')) renderStrokes();
 }
-function strokeStats() {
-  const ts = state.timeScale;
-  const c = state.markers.filter(m => m.k === 'c').map(m => m.t), f = state.markers.filter(m => m.k === 'f').map(m => m.t);
+function strokeStats(T = tgt()) {
+  const ts = T.ts;
+  const c = T.markers.filter(m => m.k === 'c').map(m => m.t), f = T.markers.filter(m => m.k === 'f').map(m => m.t);
   const rows = c.map((t, i) => {
     const next = c[i + 1], fin = f.find(x => x > t && (next === undefined || x < next));
     const r = { n: i + 1, t, rate: next !== undefined ? 60 / ((next - t) * ts) : null,
@@ -1504,17 +1584,17 @@ function strokeStats() {
   return { rows, rate: avg('rate'), drive: avg('drive'), recovery: avg('recovery'), ratio: avg('ratio') };
 }
 /* Seat catches within 0.4 s (real time) of each other belong to the same stroke. */
-function seatClusters() {
+function seatClusters(T = tgt()) {
   const out = []; let cur = null;
-  for (const m of state.markers) {
+  for (const m of T.markers) {
     if (m.k !== 's') continue;
-    if (!cur || (m.t - cur.t0) * state.timeScale > 0.4) { cur = { t0: m.t, bySeat: new Map() }; out.push(cur); }
+    if (!cur || (m.t - cur.t0) * T.ts > 0.4) { cur = { t0: m.t, bySeat: new Map() }; out.push(cur); }
     cur.bySeat.set(m.seat, m.t);
   }
   return out.map(c => {
     const marks = [...c.bySeat].map(([seat, t]) => ({ seat, t })).sort((a, b) => a.seat - b.seat);
     const ts = marks.map(m => m.t), lo = Math.min(...ts), hi = Math.max(...ts);
-    return { t: lo, marks, frames: Math.round((hi - lo) * clip.fps), ms: Math.round((hi - lo) * state.timeScale * 1000), lo, hi };
+    return { t: lo, marks, frames: Math.round((hi - lo) * T.fps), ms: Math.round((hi - lo) * T.ts * 1000), lo, hi };
   });
 }
 const f2 = (v, d = 1) => v == null ? '–' : v.toFixed(d);
@@ -1523,9 +1603,9 @@ function updateStrokesChip() {
   $('#strokesBtn').textContent = st && st.rate ? f2(st.rate) + ' spm' : 'Strokes';
 }
 function renderStrokes() {
-  const pop = $('#strokesPop'), st = strokeStats(), cl = seatClusters();
+  const T = tgt(), pop = $('#strokesPop'), st = strokeStats(T), cl = seatClusters(T);
   const slow = { 1: 'Normal', 0.5: '½', 0.25: '¼', 0.125: '⅛' };
-  let h = '<h3>Stroke timing</h3>';
+  let h = '<h3>Stroke timing' + (cmp.on ? (T === TB ? ', clip B' : ', clip A') : '') + '</h3>';
   h += `<div class="stats"><div class="stat lead"><b class="tc">${f2(st.rate)}</b><span>strokes/min</span></div>
     <div class="stat"><b class="tc">${f2(st.drive, 2)}</b><span>drive, s</span></div>
     <div class="stat"><b class="tc">${f2(st.recovery, 2)}</b><span>recovery, s</span></div>
@@ -1536,7 +1616,7 @@ function renderStrokes() {
     for (const r of st.rows) h += `<tr class="jump" data-t="${r.t}"><td>${r.n}</td><td class="tc">${fmtTime(r.t)}</td><td class="tc">${f2(r.rate)}</td><td class="tc">${f2(r.drive, 2)}</td><td class="tc">${f2(r.recovery, 2)}</td><td class="tc">${r.ratio ? '1 : ' + f2(r.ratio) : '–'}</td></tr>`;
     h += '</tbody></table>';
   }
-  h += `<div class="sp-row"><span>Footage speed</span><div class="seg" id="tsSeg">${[1, 0.5, 0.25, 0.125].map(v => `<button data-v="${v}" aria-pressed="${state.timeScale === v}">${slow[v]}</button>`).join('')}</div></div>`;
+  h += `<div class="sp-row"><span>Footage speed</span><div class="seg" id="tsSeg">${[1, 0.5, 0.25, 0.125].map(v => `<button data-v="${v}" aria-pressed="${T.ts === v}">${slow[v]}</button>`).join('')}</div></div>`;
   h += '<h3>Crew timing</h3>';
   h += `<div class="sp-row"><span>Boat</span><div class="seg" id="seatsSeg">${[2, 4, 8].map(v => `<button data-v="${v}" aria-pressed="${state.seats === v}">${v}</button>`).join('')}</div>
     <button class="mi" id="seatModeBtn" role="menuitemcheckbox" aria-checked="${state.seatMode}" style="width:auto;flex:1;min-width:200px">Mark catches seat by seat<span class="switch"></span></button></div>`;
@@ -1545,45 +1625,63 @@ function renderStrokes() {
     const span = Math.max(c.hi - c.lo, 1e-6);
     h += `<div class="cluster"><p>Catch at <span class="tc">${fmtTime(c.t)}</span>: <b class="tc">${c.frames} frame${c.frames === 1 ? '' : 's'}</b> (${c.ms} ms) from first to last blade</p>`;
     for (const m of c.marks) {
-      const off = Math.round((m.t - c.lo) * state.timeScale * 1000), pos = c.hi > c.lo ? (m.t - c.lo) / span * 100 : 0;
+      const off = Math.round((m.t - c.lo) * T.ts * 1000), pos = c.hi > c.lo ? (m.t - c.lo) / span * 100 : 0;
       h += `<div class="seatbar"><span>${seatName(m.seat)}</span><span class="tr"><i style="left:${pos.toFixed(1)}%"></i></span><span class="tc">${off ? '+' + off + ' ms' : 'first'}</span></div>`;
     }
     h += '</div>';
   }
-  if (state.markers.length) h += '<div class="psep"></div><button class="mi danger" id="clearMarks"><svg class="ic"><use href="#i-clear"/></svg>Clear all markers</button>';
+  if (T.markers.length) h += '<div class="psep"></div><button class="mi danger" id="clearMarks"><svg class="ic"><use href="#i-clear"/></svg>Clear all markers</button>';
   pop.innerHTML = h;
-  for (const tr of pop.querySelectorAll('tr.jump')) tr.onclick = () => { if (isPlaying()) video.pause(); setTime(Number(tr.dataset.t)); };
-  for (const b of pop.querySelectorAll('#tsSeg button')) b.onclick = () => { state.timeScale = Number(b.dataset.v); afterMarkersChange(); };
-  for (const b of pop.querySelectorAll('#seatsSeg button')) b.onclick = () => { state.seats = Number(b.dataset.v); state.markers = state.markers.filter(m => m.k !== 's' || m.seat <= state.seats); afterMarkersChange(); };
+  for (const tr of pop.querySelectorAll('tr.jump')) tr.onclick = () => {
+    if (isPlaying()) video.pause();
+    const t = Number(tr.dataset.t);
+    if (T === TB) { cmp.offset = t - logical; syncB(true); invalidate('strip'); } else setTime(t);
+  };
+  for (const b of pop.querySelectorAll('#tsSeg button')) b.onclick = () => { T.ts = Number(b.dataset.v); afterMarkersChange(T); };
+  for (const b of pop.querySelectorAll('#seatsSeg button')) b.onclick = () => { state.seats = Number(b.dataset.v); T.markers = T.markers.filter(m => m.k !== 's' || m.seat <= state.seats); afterMarkersChange(T); };
   pop.querySelector('#seatModeBtn').onclick = () => { state.seatMode = !state.seatMode; afterMarkersChange(); };
   const cm = pop.querySelector('#clearMarks');
-  if (cm) cm.onclick = () => { const before = state.markers; setMarkers([]); toast('Markers cleared', { action: 'Undo', onAction: () => setMarkers(before) }); };
+  if (cm) cm.onclick = () => { const before = T.markers; setMarkers([], T); toast('Markers cleared', { action: 'Undo', onAction: () => setMarkers(before, T) }); };
 }
 function openSeatPicker() {
-  const g = $('#seatGrid'), f = curFrame();
+  const T = tgt(), g = $('#seatGrid'), f = T.cur();
   g.replaceChildren(...Array.from({ length: state.seats }, (_, i) => {
     const n = i + 1, b = document.createElement('button');
     b.textContent = seatName(n);
-    b.setAttribute('aria-pressed', String(state.markers.some(m => m.k === 's' && m.seat === n && frameOf(m.t) === f)));
+    b.setAttribute('aria-pressed', String(T.markers.some(m => m.k === 's' && m.seat === n && T.frameOf(m.t) === f)));
     b.onclick = () => { toggleMarker('s', n); closePops(); };
     return b;
   }));
   showPop($('#seatPop'), $('#catchBtn'), 'top');
 }
 function catchPressed() { if (!clip) return; if (state.seatMode) openSeatPicker(); else toggleMarker('c'); }
-function updateMarkerUI() {
-  if (!clip) return;
-  const f = curFrame(), here = state.markers.filter(m => frameOf(m.t) === f);
-  $('#catchBtn').setAttribute('aria-pressed', String(here.some(m => m.k === 'c' || m.k === 's')));
-  $('#finishBtn').setAttribute('aria-pressed', String(here.some(m => m.k === 'f')));
-  const badge = $('#mkBadge');
-  if (!here.length) { badge.hidden = true; return; }
+function badgeFor(T, el) {
+  const f = T.cur(), here = T.markers.filter(m => T.frameOf(m.t) === f);
+  if (!here.length) { el.hidden = true; return here; }
   const c = here.find(m => m.k === 'c'), fi = here.find(m => m.k === 'f'), seats = here.filter(m => m.k === 's');
   let text, color;
-  if (c) { const n = state.markers.filter(m => m.k === 'c' && m.t <= c.t).length; text = `Catch, stroke ${n}`; color = MK.c.color; }
+  if (c) { const n = T.markers.filter(m => m.k === 'c' && m.t <= c.t).length; text = `Catch, stroke ${n}`; color = MK.c.color; }
   else if (fi) { text = 'Finish'; color = MK.f.color; }
   else { text = 'Catch: ' + seats.map(m => seatName(m.seat)).join(', '); color = MK.c.color; }
-  badge.style.setProperty('--c', color); badge.querySelector('span').textContent = text; badge.hidden = false;
+  el.style.setProperty('--c', color); el.querySelector('span').textContent = text; el.hidden = false;
+  return here;
+}
+function updateMarkerUI() {
+  if (!clip) return;
+  const hereA = badgeFor(TA, $('#mkBadge'));
+  const bb = $('#mkBadgeB'), hereB = cmp.on && cmp.mode === 'side' ? badgeFor(TB, bb) : (bb.hidden = true, cmp.on ? TB.markers.filter(m => TB.frameOf(m.t) === TB.cur()) : []);
+  const here = tgt() === TB ? hereB : hereA;
+  $('#catchBtn').setAttribute('aria-pressed', String(here.some(m => m.k === 'c' || m.k === 's')));
+  $('#finishBtn').setAttribute('aria-pressed', String(here.some(m => m.k === 'f')));
+}
+function setFocus(b) {
+  focus.b = !!(b && cmp.on);
+  strip.el.classList.toggle('focus', cmp.on && !focus.b); stripB.el.classList.toggle('focus', cmp.on && focus.b);
+  $('#cmpTag').classList.toggle('focus', focus.b);
+  const who = cmp.on ? (focus.b ? ' on clip B' : ' on clip A') : '';
+  $('#catchBtn').title = 'Mark the catch on this frame' + who + ' (C)'; $('#finishBtn').title = 'Mark the finish on this frame' + who + ' (F)';
+  updateMarkerUI(); updateStrokesChip();
+  if (openPop === $('#strokesPop')) renderStrokes();
 }
 
 /* ------------------------------------------------------- 7c compare
@@ -1591,8 +1689,23 @@ function updateMarkerUI() {
    in video seconds. Drawing, zoom and markers belong to clip A. */
 const videoB = $('#videoB');
 const cmp = { on: false, id: null, name: '', url: null, w: 0, h: 0, fps: 30, duration: 0, offset: 0, mode: 'side', opacity: 0.5,
-  markers: [], timeScale: 1, pending: null, lastSeek: 0 };
+  markers: [], timeScale: 1, pending: null, lastSeek: 0, tk: 0 };
 const bSnap = t => Math.min((Math.floor(t * cmp.fps + 1e-4) + 0.5) / cmp.fps, Math.max(0, cmp.duration - 0.001));
+const TB = {
+  name: 'B',
+  get markers() { return cmp.markers; }, set markers(v) { cmp.markers = v; },
+  get ts() { return cmp.timeScale; }, set ts(v) { cmp.timeScale = v; },
+  get fps() { return cmp.fps; },
+  frameOf: t => clamp(Math.floor(t * cmp.fps + 1e-4), 0, Math.max(0, Math.round(cmp.duration * cmp.fps) - 1)),
+  timeOfFrame: f => Math.min((f + 0.5) / cmp.fps, Math.max(0, cmp.duration - 0.001)),
+  cur: () => TB.frameOf(bTarget().t), save: () => saveB()
+};
+/* Clip B's markers save back to its own library entry. */
+async function saveB() {
+  if (!cmp.id) return;
+  const id = cmp.id, markers = cmp.markers, ts = cmp.timeScale;
+  try { const r = await LIB.get(id); if (r) { r.markers = markers; r.timeScale = ts; r.updated = Date.now(); await LIB.put(r); } } catch (e) {}
+}
 function bTarget() { const t = (isPlaying() ? video.currentTime : logical) + cmp.offset; return { t: clamp(t, 0, cmp.duration), out: t < 0 || t > cmp.duration }; }
 function seekB(t) {
   if (videoB.seeking && performance.now() - cmp.lastSeek < 600) { cmp.pending = t; return; }
@@ -1611,7 +1724,7 @@ function syncB(force) {
     const st = bSnap(t);
     if (force || Math.abs(videoB.currentTime - st) > 0.4 / cmp.fps) seekB(st);
   }
-  $('#cmpTime').textContent = out ? (t <= 0 ? 'not started' : 'ended') : fmtTime(t);
+  $('#bTime').textContent = out ? (t <= 0 ? 'not yet' : 'ended') : fmtTime(t);
 }
 function bRect() {
   if (cmp.mode === 'side') {
@@ -1634,6 +1747,7 @@ function placeB() {
     videoB.style.opacity = 1;
     $('#cmpDiv').style.left = (stageW / 2) + 'px';
     const tag = $('#cmpTag'); tag.style.left = (ax + 12) + 'px';
+    $('#mkBadgeB').style.left = (ax + 12) + 'px';
   } else { R = videoRect(); videoB.style.opacity = cmp.opacity; }
   videoB.style.width = R.w + 'px'; videoB.style.height = R.h + 'px';
   videoB.style.transform = `translate3d(${R.x}px,${R.y}px,0)`;
@@ -1686,7 +1800,17 @@ async function startCompare(blob, rec) {
   if (isPlaying()) video.pause();
   $('#cmpTag').textContent = 'B: ' + cmp.name;
   $('#cmpBar').hidden = false; $('#cmpBtn').setAttribute('aria-pressed', 'true');
+  $('#rowB').hidden = false; document.querySelector('footer.bottom').classList.add('cmp-on');
   setCmpMode(cmp.mode);
+  layoutStripOf(stripB); setupStripOf(stripB, cmp.w, cmp.h, cmp.fps, cmp.duration);
+  $('#stripB').setAttribute('aria-valuemax', cmp.duration.toFixed(2));
+  setFocus(false);
+  const tk = ++cmp.tk, url2 = cmp.url;
+  (async () => {                                   // filmstrip thumbnails for clip B
+    const auxB = $('#auxB');
+    try { await loadInto(auxB, url2); } catch (e) { return; }
+    if (tk === cmp.tk) await buildThumbsOf(stripB, auxB, cmp.duration, () => tk === cmp.tk);
+  })();
   if (!alignCatches(true)) syncB(true);
   else toast('Lined up at the catch');
 }
@@ -1696,8 +1820,12 @@ function closeCompare(silent) {
   try { videoB.pause(); } catch (e) {}
   videoB.removeAttribute('src'); videoB.load();
   if (cmp.url) URL.revokeObjectURL(cmp.url);
-  cmp.url = null; cmp.pending = null;
+  cmp.url = null; cmp.pending = null; cmp.tk++;
+  const auxB = $('#auxB'); auxB.removeAttribute('src'); auxB.load();
+  stripB.thumbs = []; stripB.drag = null; scrubB.active = false;
   $('#cmpBar').hidden = true; $('#cmpBtn').setAttribute('aria-pressed', 'false');
+  $('#rowB').hidden = true; document.querySelector('footer.bottom').classList.remove('cmp-on');
+  setFocus(false);
   if (!silent && clip) { view.zoom = 1; view.panX = view.panY = 0; }
   if (clip) layout(); else placeB();
 }
@@ -1731,68 +1859,84 @@ async function openComparePicker() {
    A scroll wheel: the gold playhead stays in the centre and the strip slides
    under it. The scale is fixed in pixels per frame, so a drag of a few pixels
    is always one frame, however long the clip is. */
-const strip = { w: 0, h: 0, dpr: 1, pps: 180, tw: 100, n: 0, thumbs: [], time: 0 };
+const strip = { el: stripEl, c: stripC, ctx: stripCtx, w: 0, h: 0, dpr: 1, pps: 180, tw: 100, n: 0, thumbs: [], time: 0, drag: null, hold: 0 };
+const stripB = { el: $('#stripB'), c: $('#stripBC'), ctx: $('#stripBC').getContext('2d'), w: 0, h: 0, dpr: 1, pps: 180, tw: 100, n: 0, thumbs: [], time: 0, drag: null, hold: 0 };
 const scrub = { active: false, id: 0, x0: 0, t0: 0, resume: false, moved: false, samples: [] };
+const scrubB = { active: false, id: 0, x0: 0, t0: 0, moved: false };
 const inertia = { active: false, v: 0, resume: false };
 
-function layoutStrip() {
-  const r = stripEl.getBoundingClientRect();
-  strip.w = r.width; strip.h = r.height; strip.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  stripC.width = Math.max(1, Math.round(strip.w * strip.dpr)); stripC.height = Math.max(1, Math.round(strip.h * strip.dpr));
+function layoutStripOf(S) {
+  const r = S.el.getBoundingClientRect();
+  S.w = r.width; S.h = r.height; S.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  S.c.width = Math.max(1, Math.round(S.w * S.dpr)); S.c.height = Math.max(1, Math.round(S.h * S.dpr));
+  invalidate('strip');
+}
+function layoutStrip() { layoutStripOf(strip); if (cmp.on) layoutStripOf(stripB); }
+function setupStripOf(S, w, h, fps, dur) {
+  const H = S.h || 64;
+  S.tw = Math.round(H * clamp(w / h, 0.75, 2.4));
+  let pps = Math.min(fps * 6, 420);                            // ~6 px per frame
+  pps = Math.min(pps, 160 * S.tw / dur);                       // long clips: at most ~160 thumbnails
+  S.pps = Math.max(pps, 4);
+  S.n = Math.min(400, Math.ceil(dur * S.pps / S.tw));
+  S.thumbs = new Array(S.n);
   invalidate('strip');
 }
 function setupStrip() {
   if (!clip) return;
-  const H = strip.h || 64;
-  strip.tw = Math.round(H * clamp(clip.w / clip.h, 0.75, 2.4));
-  let pps = Math.min(clip.fps * 6, 420);                       // ~6 px per frame
-  pps = Math.min(pps, 160 * strip.tw / clip.duration);         // long clips: at most ~160 thumbnails
-  strip.pps = Math.max(pps, 4);
-  strip.n = Math.min(400, Math.ceil(clip.duration * strip.pps / strip.tw));
-  strip.thumbs = new Array(strip.n);
+  setupStripOf(strip, clip.w, clip.h, clip.fps, clip.duration);
   stripEl.setAttribute('aria-valuemax', clip.duration.toFixed(2));
-  invalidate('strip');
 }
-function seekAux(t) {
+function seekEl(el, t) {
   return new Promise(res => {
     let done = false;
-    const fin = () => { if (done) return; done = true; aux.removeEventListener('seeked', fin); clearTimeout(to); res(); };
+    const fin = () => { if (done) return; done = true; el.removeEventListener('seeked', fin); clearTimeout(to); res(); };
     const to = setTimeout(fin, 2500);
-    aux.addEventListener('seeked', fin);
-    try { aux.currentTime = t; } catch (e) { fin(); }
+    el.addEventListener('seeked', fin);
+    try { el.currentTime = t; } catch (e) { fin(); }
   });
 }
-async function buildThumbs(tk) {
-  const n = strip.n, tw = strip.tw, H = strip.h || 64, k = strip.dpr;
-  const thumbs = strip.thumbs, pps = strip.pps;
+async function buildThumbsOf(S, el, dur, alive) {
+  const n = S.n, tw = S.tw, H = S.h || 64, k = S.dpr, thumbs = S.thumbs, pps = S.pps;
   for (let i = 0; i < n; i++) {
-    if (tk !== auxToken || thumbs !== strip.thumbs) return;
-    await seekAux(Math.min((i + 0.5) * tw / pps, Math.max(0, clip.duration - 0.05)));
+    if (!alive() || thumbs !== S.thumbs) return;
+    await seekEl(el, Math.min((i + 0.5) * tw / pps, Math.max(0, dur - 0.05)));
     await nextFrame();
-    if (tk !== auxToken || thumbs !== strip.thumbs) return;
+    if (!alive() || thumbs !== S.thumbs) return;
     try {
       const c = document.createElement('canvas'); c.width = Math.round(tw * k); c.height = Math.round(H * k);
-      const g = c.getContext('2d'), s = Math.max(c.width / aux.videoWidth, c.height / aux.videoHeight);
-      const dw = aux.videoWidth * s, dh = aux.videoHeight * s;
-      g.drawImage(aux, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+      const g = c.getContext('2d'), s = Math.max(c.width / el.videoWidth, c.height / el.videoHeight);
+      const dw = el.videoWidth * s, dh = el.videoHeight * s;
+      g.drawImage(el, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
       thumbs[i] = c; invalidate('strip');
     } catch (e) { return; }
   }
 }
-function drawStrip() {
-  const W = strip.w, H = strip.h, ctx = stripCtx;
-  ctx.setTransform(strip.dpr, 0, 0, strip.dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  if (!clip || !W) return;
-  const pps = strip.pps, tw = strip.tw, x0 = W / 2 - strip.time * pps, x1 = x0 + clip.duration * pps;
+function buildThumbs(tk) { return buildThumbsOf(strip, aux, clip.duration, () => tk === auxToken); }
+function drawMarkerPin(ctx, m, x, H, alpha, big) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = ctx.strokeStyle = MK[m.k].color;
+  if (m.k === 's') { ctx.beginPath(); ctx.arc(x, H - 9, big ? 5.5 : 3.5, 0, 6.2832); ctx.fill(); }
+  else {
+    ctx.lineWidth = big ? 4 : 3; ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, H); ctx.stroke();
+    const w = big ? 8 : 6; ctx.beginPath(); ctx.moveTo(x - w, 0); ctx.lineTo(x + w, 0); ctx.lineTo(x, w + 2); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawStripOf(S, dur, fps, markers) {
+  const W = S.w, H = S.h, ctx = S.ctx;
+  ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (!W || !dur) return;
+  const pps = S.pps, tw = S.tw, x0 = W / 2 - S.time * pps, x1 = x0 + dur * pps;
   const L = Math.max(0, x0), Rr = Math.min(W, x1);
   if (Rr <= L) return;
   ctx.save(); roundRect(ctx, x0, 0, x1 - x0, H, 9); ctx.clip();
   ctx.fillStyle = '#12294F'; ctx.fillRect(L, 0, Rr - L, H);
-  const i0 = Math.max(0, Math.floor((L - x0) / tw)), i1 = Math.min(strip.n - 1, Math.floor((Rr - x0) / tw));
-  for (let i = i0; i <= i1; i++) { const th = strip.thumbs[i]; if (th) ctx.drawImage(th, x0 + i * tw, 0, tw, H); }
+  const i0 = Math.max(0, Math.floor((L - x0) / tw)), i1 = Math.min(S.n - 1, Math.floor((Rr - x0) / tw));
+  for (let i = i0; i <= i1; i++) { const th = S.thumbs[i]; if (th) ctx.drawImage(th, x0 + i * tw, 0, tw, H); }
   ctx.fillStyle = 'rgba(4,11,26,.30)'; ctx.fillRect(L, 0, Rr - L, H);
   // Tick marks: every frame when there is room, otherwise fractions of a second.
-  const fps = clip.fps, pxF = pps / fps, tA = (L - x0) / pps, tB = (Rr - x0) / pps;
+  const pxF = pps / fps, tA = (L - x0) / pps, tB = (Rr - x0) / pps;
   ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 2;
   ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath();
   if (pxF >= 4) {
@@ -1806,31 +1950,97 @@ function drawStrip() {
   ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.beginPath();
   for (let k = Math.ceil(tA / major); k * major <= tB + 1e-6; k++) { const x = Math.round(x0 + k * major * pps); ctx.moveTo(x, H * 0.2); ctx.lineTo(x, H * 0.8); }
   ctx.stroke();
-  // Stroke markers: catch and finish as full-height lines with a cap, seat catches as dots.
+  // Stroke markers: catch and finish as full-height pins, seat catches as dots.
   ctx.shadowBlur = 3; ctx.shadowColor = 'rgba(0,0,0,.7)';
-  for (const m of state.markers) {
-    const x = x0 + m.t * pps; if (x < L - 6 || x > Rr + 6) continue;
-    ctx.fillStyle = ctx.strokeStyle = MK[m.k].color;
-    if (m.k === 's') { ctx.beginPath(); ctx.arc(x, H - 9, 3.5, 0, 6.2832); ctx.fill(); continue; }
-    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, H); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 6, 0); ctx.lineTo(x + 6, 0); ctx.lineTo(x, 8); ctx.closePath(); ctx.fill();
+  for (const m of markers) {
+    if (S.drag && m === S.drag.m) continue;
+    const x = x0 + m.t * pps; if (x < L - 8 || x > Rr + 8) continue;
+    drawMarkerPin(ctx, m, x, H, 1, false);
   }
   ctx.restore();
+  if (S.drag) {                                         // the pin being dragged, drawn on top
+    const d = S.drag, x = x0 + d.t * pps;
+    ctx.shadowBlur = 6; ctx.shadowColor = 'rgba(0,0,0,.8)';
+    drawMarkerPin(ctx, d.m, x, H, d.del ? 0.35 : 1, true);
+    ctx.shadowBlur = 0;
+    const label = d.del ? 'Release to delete' : 'Frame ' + (d.T.frameOf(d.t) + 1);
+    ctx.font = '700 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+    const w = ctx.measureText(label).width + 16, bx = clamp(x - w / 2, 2, W - w - 2);
+    ctx.fillStyle = d.del ? '#FF5A52' : 'rgba(4,11,26,.9)'; roundRect(ctx, bx, H - 24, w, 20, 10); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, bx + 8, H - 13.5);
+  }
 }
+function drawStrip() {
+  if (!clip) { strip.ctx.clearRect(0, 0, strip.c.width, strip.c.height); return; }
+  drawStripOf(strip, clip.duration, clip.fps, state.markers);
+  if (cmp.on) drawStripOf(stripB, cmp.duration, cmp.fps, cmp.markers);
+}
+
+/* ---- dragging a marker pin: hold it, then drag; drag up off the strip to delete ---- */
+function markerAt(S, T, clientX) {
+  const r = S.el.getBoundingClientRect(), cx = r.left + r.width / 2;
+  let best = null, bd = 18;
+  for (const m of T.markers) { const d = Math.abs(clientX - (cx + (m.t - S.time) * S.pps)); if (d < bd) { bd = d; best = m; } }
+  return best;
+}
+function beginHold(S, T, e) {
+  cancelHold(S);
+  const m = markerAt(S, T, e.clientX); if (!m) return;
+  const x0 = e.clientX, top = S.el.getBoundingClientRect().top;
+  S.hold = setTimeout(() => {
+    S.hold = 0;
+    S.drag = { m, T, t0: m.t, t: m.t, x0, top, del: false };
+    try { navigator.vibrate && navigator.vibrate(12); } catch (err) {}
+    showDragFrame(S); invalidate('strip');
+  }, 320);
+}
+function cancelHold(S) { if (S.hold) { clearTimeout(S.hold); S.hold = 0; } }
+function showDragFrame(S) {
+  const d = S.drag;
+  if (d.T === TA) { logical = d.t; seekTo(d.t); dirty.time = true; }
+  else { cmp.offset = d.t - logical; syncB(true); }
+  invalidate();
+}
+function moveDrag(S, e) {
+  const d = S.drag;
+  d.t = d.T.timeOfFrame(d.T.frameOf(d.t0 + (e.clientX - d.x0) / S.pps));
+  d.del = e.clientY < d.top - 44;
+  showDragFrame(S); invalidate('strip');
+}
+function endDrag(S, cancelled) {
+  const d = S.drag; S.drag = null;
+  if (!d) return;
+  const T = d.T, before = T.markers, label = markLabel(d.m);
+  if (!cancelled && d.del) {
+    setMarkers(before.filter(x => x !== d.m), T);
+    toast(label + ' mark removed', { action: 'Undo', onAction: () => setMarkers(before, T) });
+  } else if (!cancelled && d.t !== d.t0) {
+    setMarkers(before.map(x => x === d.m ? { ...x, t: d.t } : x).sort((a, b) => a.t - b.t), T);
+    toast(label + ' moved to frame ' + (T.frameOf(d.t) + 1), { action: 'Undo', onAction: () => setMarkers(before, T) });
+  }
+  if (T === TA) setTime(d.del || cancelled ? snapTime(strip.time) : d.t);
+  else { if (d.del || cancelled) cmp.offset = TB.timeOfFrame(TB.frameOf(stripB.time)) - logical; stripB.time = bTarget().t; syncB(true); }
+  invalidate('strip');
+}
+
+/* ---- clip A's strip (moves both clips when comparing) ---- */
 function onStripDown(e) {
   if (!clip || scrub.active) return;
-  closePops();
+  closePops(); setFocus(false);
   const resume = inertia.active ? inertia.resume : isPlaying();
   inertia.active = false;
   if (isPlaying()) { strip.time = video.currentTime; video.pause(); }
   Object.assign(scrub, { active: true, id: e.pointerId, x0: e.clientX, t0: strip.time, resume, moved: false, samples: [{ x: e.clientX, t: performance.now() }] });
   logical = snapTime(strip.time);
   try { stripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  beginHold(strip, TA, e);
   updatePlayUI();
 }
 function onStripMove(e) {
   if (!scrub.active || e.pointerId !== scrub.id) return;
+  if (strip.drag) { moveDrag(strip, e); return; }
   const dx = e.clientX - scrub.x0;
+  if (Math.abs(dx) > 6) cancelHold(strip);
   if (Math.abs(dx) > 3) scrub.moved = true;
   if (!scrub.moved) return;
   const raw = clamp(scrub.t0 - dx / strip.pps, 0, clip.duration);
@@ -1842,7 +2052,9 @@ function onStripMove(e) {
 }
 function onStripUp(e) {
   if (!scrub.active || e.pointerId !== scrub.id) return;
+  cancelHold(strip);
   const resume = scrub.resume;
+  if (strip.drag) { scrub.active = false; endDrag(strip, e.type === 'pointercancel'); updatePlayUI(); return; }
   if (!scrub.moved && e.type !== 'pointercancel') {   // tap: jump to the tapped spot
     const r = stripEl.getBoundingClientRect();
     logical = snapTime(clamp(strip.time + (e.clientX - (r.left + r.width / 2)) / strip.pps, 0, clip.duration));
@@ -1855,6 +2067,39 @@ function onStripUp(e) {
   if (Math.abs(v) > 0.35 && e.type !== 'pointercancel') { inertia.active = true; inertia.v = clamp(v, -6, 6); inertia.resume = resume; updatePlayUI(); invalidate(); }
   else finishScrub(resume);
 }
+
+/* ---- clip B's strip: moves clip B only (changes how B lines up with A) ---- */
+function setBTime(t) { cmp.offset = TB.timeOfFrame(TB.frameOf(clamp(t, 0, cmp.duration))) - logical; syncB(true); dirty.strip = dirty.time = true; invalidate(); }
+function onStripBDown(e) {
+  if (!cmp.on || scrubB.active) return;
+  closePops(); setFocus(true);
+  if (inertia.active) { inertia.active = false; finishScrub(false); }
+  if (isPlaying()) video.pause();
+  Object.assign(scrubB, { active: true, id: e.pointerId, x0: e.clientX, t0: stripB.time, moved: false });
+  try { stripB.el.setPointerCapture(e.pointerId); } catch (err) {}
+  beginHold(stripB, TB, e);
+}
+function onStripBMove(e) {
+  if (!scrubB.active || e.pointerId !== scrubB.id) return;
+  if (stripB.drag) { moveDrag(stripB, e); return; }
+  const dx = e.clientX - scrubB.x0;
+  if (Math.abs(dx) > 6) cancelHold(stripB);
+  if (Math.abs(dx) > 3) scrubB.moved = true;
+  if (!scrubB.moved) return;
+  stripB.time = clamp(scrubB.t0 - dx / stripB.pps, 0, cmp.duration);
+  setBTime(stripB.time);
+}
+function onStripBUp(e) {
+  if (!scrubB.active || e.pointerId !== scrubB.id) return;
+  cancelHold(stripB); scrubB.active = false;
+  if (stripB.drag) { endDrag(stripB, e.type === 'pointercancel'); return; }
+  if (!scrubB.moved && e.type !== 'pointercancel') {
+    const r = stripB.el.getBoundingClientRect();
+    setBTime(stripB.time + (e.clientX - (r.left + r.width / 2)) / stripB.pps);
+  }
+  stripB.time = bTarget().t; invalidate('strip');
+}
+function stepB(d) { if (!cmp.on) return; setFocus(true); if (isPlaying()) video.pause(); setBTime(TB.timeOfFrame(clamp(TB.cur() + d, 0, Math.round(cmp.duration * cmp.fps) - 1))); }
 function stepInertia(dt) {
   let raw = strip.time - inertia.v * dt / strip.pps;
   inertia.v *= Math.pow(0.9945, dt);
@@ -2277,14 +2522,20 @@ function openDetails() {
 /* ---------------------------------------------------------------- 12 wiring */
 // Start screen
 $('#chooseBtn').addEventListener('click', () => $('#fileInput').click());
-$('#fileInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; openFile(f); });
+$('#fileInput').addEventListener('change', e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (files.length === 1) openFile(files[0]); else if (files.length > 1) importToLibrary(files);
+});
+$('#bankInput').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) importToLibrary(files); });
+$('#addMany').addEventListener('click', () => $('#bankInput').click());
 $('#jsonInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadAnnotations(f); });
 for (const type of ['dragenter', 'dragover']) document.addEventListener(type, e => { e.preventDefault(); if (!clip) startEl.classList.add('dragover'); });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) startEl.classList.remove('dragover'); });
 document.addEventListener('drop', e => {
   e.preventDefault(); startEl.classList.remove('dragover');
-  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
-  if (clip && /json$/i.test(f.name)) loadAnnotations(f); else if (!clip) openFile(f);
+  const all = e.dataTransfer && e.dataTransfer.files ? [...e.dataTransfer.files] : [], f = all[0]; if (!f) return;
+  if (clip && /json$/i.test(f.name)) loadAnnotations(f);
+  else if (!clip) { if (all.length > 1) importToLibrary(all); else openFile(f); }
 });
 
 // Top bar
@@ -2294,11 +2545,16 @@ $('#titleBtn').addEventListener('click', openDetails);
 $('#exportBtn').addEventListener('click', e => showPop($('#exportPop'), e.currentTarget, 'below'));
 $('#cmpBtn').addEventListener('click', openComparePicker);
 $('#recBtn').addEventListener('click', () => vo.on ? stopVoiceOver() : startVoiceOver());
-$('#cmpInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && clip) startCompare(f, null); });
+$('#cmpInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !clip) return;
+  setBusy('Adding clip B to your clips…');
+  const [rec] = await importToLibrary([f], { quiet: true, crew: clip.crew || '' });
+  setBusy(null);
+  startCompare(f, rec || null);
+});
 $('#cmpClose').addEventListener('click', () => closeCompare());
 $('#cmpAlign').addEventListener('click', () => alignCatches(false));
-$('#cmpPrev').addEventListener('click', () => { cmp.offset -= 1 / cmp.fps; if (isPlaying()) video.pause(); syncB(true); });
-$('#cmpNext').addEventListener('click', () => { cmp.offset += 1 / cmp.fps; if (isPlaying()) video.pause(); syncB(true); });
 for (const b of $$('#cmpMode button')) b.addEventListener('click', () => setCmpMode(b.dataset.v));
 $('#cmpOpacity').addEventListener('input', e => { cmp.opacity = Number(e.target.value); placeB(); });
 $('#mPng').addEventListener('click', () => { closePops(); exportPNG(); });
@@ -2360,8 +2616,14 @@ function holdRepeat(btn, fn) {                      // tap = one frame, hold = k
   for (const t of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(t, stop);
   btn.addEventListener('click', () => { if (!fired) fn(); fired = false; });   // keyboard activation
 }
-holdRepeat($('#prevBtn'), () => stepFrame(-1));
-holdRepeat($('#nextBtn'), () => stepFrame(1));
+holdRepeat($('#prevBtn'), () => { setFocus(false); stepFrame(-1); });
+holdRepeat($('#nextBtn'), () => { setFocus(false); stepFrame(1); });
+holdRepeat($('#prevB'), () => stepB(-1));
+holdRepeat($('#nextB'), () => stepB(1));
+stripB.el.addEventListener('pointerdown', onStripBDown);
+stripB.el.addEventListener('pointermove', onStripBMove);
+stripB.el.addEventListener('pointerup', onStripBUp);
+stripB.el.addEventListener('pointercancel', onStripBUp);
 $('#speedBtn').addEventListener('click', e => showPop($('#speedPop'), e.currentTarget, 'top'));
 $('#catchBtn').addEventListener('click', catchPressed);
 $('#finishBtn').addEventListener('click', () => toggleMarker('f'));
@@ -2406,7 +2668,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());        // st
 document.addEventListener('dblclick', e => e.preventDefault());
 window.addEventListener('beforeunload', e => { if (clip && clip.saved) saveNow(); else if (clip && state.strokes.length) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('pagehide', () => { if (clip && clip.saved) saveNow(); });
-if ('ResizeObserver' in window) { new ResizeObserver(() => { if (clip) layout(); }).observe(stage); new ResizeObserver(() => { if (clip) layoutStrip(); }).observe(stripEl); }
+if ('ResizeObserver' in window) { new ResizeObserver(() => { if (clip) layout(); }).observe(stage); new ResizeObserver(() => { if (clip) layoutStrip(); }).observe(stripEl); new ResizeObserver(() => { if (cmp.on) layoutStripOf(stripB); }).observe(stripB.el); }
 window.addEventListener('resize', () => { if (clip) layout(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (clip) layout(); }, 250));
 document.addEventListener('visibilitychange', () => { if (document.hidden && clip) { if (vo.on) stopVoiceOver(); if (isPlaying() && !exportJob) video.pause(); saveNow(); } });
@@ -2422,7 +2684,9 @@ window.__usbc = {
   get clip() { return clip; }, get strokes() { return state.strokes; }, get view() { return { ...view }; },
   get time() { return isPlaying() ? video.currentTime : logical; }, get frame() { return clip ? frameOf(isPlaying() ? video.currentTime : logical) : 0; },
   get playing() { return isPlaying(); }, get thumbs() { return strip.thumbs.filter(Boolean).length + '/' + strip.n; },
-  get markers() { return state.markers; }, strokeStats, seatClusters,
+  get markers() { return state.markers; }, get markersB() { return cmp.markers; }, get focusB() { return focus.b; },
+  get stripTime() { return strip.time; }, get stripBTime() { return stripB.time; }, get pps() { return strip.pps; }, get ppsB() { return stripB.pps; },
+  strokeStats, seatClusters,
   get recording() { return vo.on; },
   get cmp() { return { on: cmp.on, mode: cmp.offset !== undefined ? cmp.mode : '', offset: cmp.offset, bTime: videoB.currentTime, bPaused: videoB.paused, name: cmp.name }; }, videoRect, angleDegrees, openFile, saveNow, LIB
 };

@@ -31,7 +31,7 @@ with sync_playwright() as p:
     goto(43); pg.wait_for_timeout(300)
     c = pg.evaluate("()=>window.__usbc.cmp")
     check('stepping A steps B', abs(c['bTime'] - 13.5/30) < 0.02, c['bTime'])
-    pg.click('#cmpNext'); pg.wait_for_timeout(300)
+    pg.click('#nextB'); pg.wait_for_timeout(300)
     c2 = pg.evaluate("()=>window.__usbc.cmp")
     check('nudge B one frame', abs(c2['bTime'] - 14.5/30) < 0.02, c2['bTime'])
     pg.click('#playBtn'); pg.wait_for_timeout(700)

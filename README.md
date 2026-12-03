@@ -4,12 +4,16 @@ Frame-by-frame video review for rowing coaches, built for iPad and Apple Pencil.
 
 - **Review:** load a clip from Photos, scrub it frame by frame, draw freehand,
   lines and measured angles on top, zoom in to 500%.
-- **Clip library:** clips, drawings and markers stay on the iPad, grouped by crew.
+- **Clip library:** add many videos at once; clips, drawings and markers stay on
+  the iPad, grouped by crew.
 - **Catch and finish markers:** stroke rate, drive, recovery and ratio per stroke;
   seat-by-seat catch timing in frames and milliseconds; a footage-speed setting
   for slow-motion clips.
-- **Compare:** two clips side by side or overlaid, stepping together, lined up
-  at the catch.
+- **Compare:** two clips side by side or overlaid, each with its own timeline.
+  Clip A's timeline moves both, clip B's moves B alone; each clip keeps its own
+  markers, and the two line up at the catch.
+- **Marker pins:** hold a pin on the timeline to drag it to the right frame, or
+  drag it up off the timeline to delete it.
 - **Voice-over:** record what is on screen with your voice, as one video for the
   athlete.
 - **Export:** a still at full resolution, a video with the drawings baked in, or
