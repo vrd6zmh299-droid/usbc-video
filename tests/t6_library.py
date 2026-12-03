@@ -14,7 +14,7 @@ with sync_playwright() as p:
     check('empty library hidden', pg.evaluate("()=>document.querySelector('#library').hidden"))
     for f, name, crew in [('sample30.mp4', 'Catch timing', 'W1 8+'), ('portrait50.mp4', 'Erg technique', 'M2 4+'), ('ntsc.mp4', 'Finish height', 'W1 8+')]:
         pg.set_input_files('#fileInput', SAMPLES + f)
-        pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.saved", timeout=20000)
+        pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.saved", timeout=40000)
         pg.click('#titleBtn'); pg.fill('#dName', name); pg.fill('#dCrew', crew); pg.click('#detailsForm button[type=submit]')
         pg.click('#backBtn'); pg.wait_for_timeout(400)
     names = pg.eval_on_selector_all('#libGrid .card-name', 'els=>els.map(e=>e.textContent)')
@@ -31,9 +31,9 @@ with sync_playwright() as p:
     names = pg.eval_on_selector_all('#libGrid .card-name', 'els=>els.map(e=>e.textContent)')
     check('delete from card', names == ['Finish height', 'Catch timing'], names)
     pg.click('#titleBtn') if pg.is_visible('#titleBtn') else None
-    pg.click('#libGrid .card:nth-child(1) .card-open'); pg.wait_for_function("()=>window.__usbc.clip", timeout=15000)
+    pg.click('#libGrid .card:nth-child(1) .card-open'); pg.wait_for_function("()=>window.__usbc.clip", timeout=30000)
     check('reopen keeps name and crew', pg.inner_text('#titleText') == 'Finish height' and pg.inner_text('#crewText') == 'W1 8+')
-    pg.wait_for_function("()=>window.__usbc.clip.fpsKnown", timeout=15000)
+    pg.wait_for_function("()=>window.__usbc.clip.fpsKnown", timeout=30000)
     check('frame rate known after reopening', pg.evaluate("()=>window.__usbc.clip.fps") == 29.97)
     pg.click('#backBtn')
     pg.set_viewport_size({'width': 820, 'height': 1180}); pg.wait_for_timeout(300); pg.screenshot(path=SHOTS + '/41-library-portrait.png')

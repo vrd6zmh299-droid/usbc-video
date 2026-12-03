@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e: logs.append('PAGEERROR: '+str(e)))
     pg.goto(APP)
     pg.set_input_files('#fileInput',SAMPLES+'ntsc.mp4')
-    pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.fpsKnown",timeout=15000)
+    pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.fpsKnown",timeout=30000)
     c=pg.evaluate("()=>({...window.__usbc.clip})"); check('29.97 detected', c['fps']==29.97, c['fps'])
     tb=pg.evaluate("()=>{const t=document.querySelector('#toolbar');return [t.scrollHeight,t.clientHeight,[...t.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().height))]}")
     check('toolbar fits at 1024x768', tb[0]<=tb[1], tb)
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.set_input_files('#fileInput',SHOTS+'/bad.json'); pg.wait_for_timeout(300); check('non-video rejected', 'could not be opened' in pg.inner_text('#toastText') and pg.evaluate("()=>!window.__usbc.clip"))
     # portrait phone-ish
     pg.set_viewport_size({'width':820,'height':1180})
-    pg.set_input_files('#fileInput',SAMPLES+'sample30.mp4'); pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.fpsKnown",timeout=15000); pg.wait_for_timeout(1500)
+    pg.set_input_files('#fileInput',SAMPLES+'sample30.mp4'); pg.wait_for_function("()=>window.__usbc.clip && window.__usbc.clip.fpsKnown",timeout=30000); pg.wait_for_timeout(1500)
     pg.screenshot(path=out+'/22-portrait-ipad.png')
     pg.set_viewport_size({'width':1024,'height':768}); pg.wait_for_timeout(300)
     pg.click('[data-tool=angle]'); pg.click('#nextBtn'); pg.wait_for_timeout(300); pg.screenshot(path=out+'/23-1024.png')

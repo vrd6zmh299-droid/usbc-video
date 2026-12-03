@@ -268,6 +268,48 @@ svg{display:block}
 .playhead{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--gold);box-shadow:0 0 0 1px rgba(4,11,26,.65);pointer-events:none}
 .playhead::before{content:"";position:absolute;left:50%;top:-1px;transform:translateX(-50%);border:6px solid transparent;border-top:7px solid var(--gold)}
 
+/* ---------- Stroke markers ---------- */
+:root{--catch:#30D158;--finish:#5AB0FF}
+.mk{position:relative;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:14px;background:var(--navy-800);border:1px solid var(--hair);font-weight:650;font-size:13.5px}
+.mk::after{content:"";position:absolute;inset:-8px -4px}
+.mk i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.mk[aria-pressed="true"]{background:var(--c);color:var(--navy-950);border-color:var(--c)}
+.mk[aria-pressed="true"] i{background:var(--navy-950)}
+.mk-catch{--c:var(--catch)}.mk-finish{--c:var(--finish)}
+.mkbadge{left:12px;bottom:12px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:16px;pointer-events:none;
+  background:rgba(10,26,51,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13.5px;font-weight:650}
+.mkbadge i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#strokesPop{width:min(460px,calc(100vw - 16px));max-height:min(74vh,620px);overflow-y:auto;padding:16px;overscroll-behavior:contain}
+#strokesPop h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat{padding:10px;border-radius:12px;background:var(--navy-850)}
+.stat b{display:block;font-size:20px;font-weight:700;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--text-dim)}
+.stat.lead b{color:var(--gold)}
+.sp-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:16px}
+.sp-table th{font-weight:600;color:var(--text-dim);text-align:right;padding:4px 6px;border-bottom:1px solid var(--hair)}
+.sp-table td{text-align:right;padding:0 6px;height:38px;border-bottom:1px solid var(--hair)}
+.sp-table th:first-child,.sp-table td:first-child{text-align:left}
+.sp-table tr.jump{cursor:pointer}
+.sp-table tr.jump:active td{background:var(--navy-700)}
+.sp-empty{margin:0 0 14px;color:var(--text-dim);font-size:14px}
+.sp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
+.seg{display:inline-flex;border-radius:10px;background:var(--navy-850);padding:3px;gap:2px}
+.seg button{min-width:44px;height:34px;padding:0 10px;border-radius:8px;font-weight:650;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--navy-950)}
+.cluster{padding:10px 12px;border-radius:12px;background:var(--navy-850);margin-bottom:8px}
+.cluster p{margin:0 0 8px;font-size:13.5px}
+.cluster p b{color:var(--gold)}
+.seatbar{display:grid;grid-template-columns:52px minmax(0,1fr) 56px;align-items:center;gap:8px;font-size:12.5px;height:22px}
+.seatbar .tr{position:relative;height:8px;border-radius:4px;background:var(--navy-950)}
+.seatbar .tr i{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;border-radius:4px;background:var(--catch)}
+.seatbar span:last-child{text-align:right;color:var(--text-dim)}
+#seatPop{padding:10px}
+.seatgrid{display:grid;grid-template-columns:repeat(4,52px);gap:6px}
+.seatgrid button{height:46px;border-radius:10px;background:var(--navy-850);font-weight:650;font-size:14px}
+.seatgrid button[aria-pressed="true"]{background:var(--catch);color:var(--navy-950)}
+#seatPop p{margin:0 0 8px;font-size:13px;color:var(--text-dim)}
+
 /* ---------- Popovers ---------- */
 .pop{
   position:fixed;z-index:30;min-width:180px;padding:6px;border-radius:14px;background:var(--navy-800);
@@ -416,6 +458,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     <canvas id="live"></canvas>
     <button id="zoomPill" class="stage-ui pill" aria-label="Reset zoom" title="Reset zoom"><span id="zoomText" class="tc">100%</span><svg class="ic"><use href="#i-reset"/></svg></button>
     <div id="hint" class="stage-ui hint" hidden></div>
+    <div id="mkBadge" class="stage-ui mkbadge" hidden aria-live="polite"><i></i><span></span></div>
     <div class="stage-ui zoomctl">
       <button id="zoomIn" aria-label="Zoom in"><svg class="ic"><use href="#i-plus"/></svg></button>
       <div id="zoomTrack" class="ztrack" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="vertical" aria-valuemin="100" aria-valuemax="500" aria-valuenow="100">
@@ -453,6 +496,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       <span id="tCur" class="tc">0:00.00</span>
       <div class="meta-mid">
         <span id="frameText" class="tc dim">Frame 1 of 1</span>
+        <button id="catchBtn" class="mk mk-catch" aria-pressed="false" title="Mark the catch on this frame (C)"><i></i>Catch</button>
+        <button id="finishBtn" class="mk mk-finish" aria-pressed="false" title="Mark the finish on this frame (F)"><i></i>Finish</button>
+        <button id="strokesBtn" class="chip tc" aria-haspopup="dialog" aria-expanded="false" title="Stroke rate and timing">Strokes</button>
         <button id="speedBtn" class="chip tc" aria-label="Playback speed" aria-haspopup="menu" aria-expanded="false">1×</button>
       </div>
       <span id="tDur" class="tc">0:00.00</span>
@@ -478,6 +524,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <div class="presets" id="presets"></div>
   <div class="sizerow"><input id="sizeRange" type="range" min="1" max="24" step="0.5" value="4" aria-label="Thickness"><output id="sizeOut" class="tc">4 px</output></div>
 </div>
+<div id="strokesPop" class="pop" role="dialog" aria-label="Stroke rate and timing" hidden></div>
+<div id="seatPop" class="pop" role="dialog" aria-label="Which seat's catch?" hidden><p>Whose blade goes in on this frame?</p><div class="seatgrid" id="seatGrid"></div></div>
 <div id="speedPop" class="pop" role="menu" hidden>
   <button class="mi tc" role="menuitemradio" data-rate="0.1">0.1×</button>
   <button class="mi tc" role="menuitemradio" data-rate="0.25">0.25×</button>
@@ -488,8 +536,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <button class="mi" id="mPng" role="menuitem"><svg class="ic"><use href="#i-image"/></svg>Save this frame as an image</button>
   <button class="mi" id="mVideo" role="menuitem"><svg class="ic"><use href="#i-film"/></svg>Export video with drawings</button>
   <div class="psep"></div>
-  <button class="mi" id="mSave" role="menuitem"><svg class="ic"><use href="#i-down"/></svg>Save drawings to a file</button>
-  <button class="mi" id="mLoad" role="menuitem"><svg class="ic"><use href="#i-up"/></svg>Load drawings from a file</button>
+  <button class="mi" id="mSave" role="menuitem"><svg class="ic"><use href="#i-down"/></svg>Save drawings and markers to a file</button>
+  <button class="mi" id="mLoad" role="menuitem"><svg class="ic"><use href="#i-up"/></svg>Load drawings and markers from a file</button>
   <div class="psep"></div>
   <button class="mi" id="mFinger" role="menuitemcheckbox" aria-checked="false">Draw with a finger<span class="switch"></span></button>
 </div>
@@ -615,9 +663,19 @@ let clip = null;            // { name, url, w, h, duration, fps, fpsKnown }
 const state = {
   drawMode: true, tool: 'pen', color: '#FF3B30', size: 4, fingerDraw: false, rate: 1,
   strokes: [], history: [[]], hIndex: 0,
-  markers: [], seats: 8
+  markers: [], seats: 8, seatMode: false, timeScale: 1
 };
-function restoreMarkers(rec) { state.markers = rec && Array.isArray(rec.markers) ? rec.markers.slice() : []; state.seats = rec && rec.seats ? rec.seats : 8; }
+function restoreMarkers(rec) {
+  state.markers = rec ? sanitizeMarkers(rec.markers) : [];
+  state.seats = rec && [2, 4, 8].includes(rec.seats) ? rec.seats : 8;
+  state.seatMode = !!(rec && rec.seatMode);
+  state.timeScale = rec && [1, 0.5, 0.25, 0.125].includes(rec.timeScale) ? rec.timeScale : 1;
+}
+function sanitizeMarkers(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(m => m && typeof m.t === 'number' && isFinite(m.t) && m.t >= 0 && (m.k === 'c' || m.k === 'f' || (m.k === 's' && Number.isInteger(m.seat) && m.seat >= 1 && m.seat <= 8)))
+    .slice(0, 5000).map(m => m.k === 's' ? { t: m.t, k: 's', seat: m.seat } : { t: m.t, k: m.k }).sort((a, b) => a.t - b.t);
+}
 const view = { zoom: 1, panX: 0, panY: 0 };
 let stageW = 0, stageH = 0, stageLeft = 0, stageTop = 0, dpr = 1;
 const base = { w: 0, h: 0 };          // video size on screen at 100% zoom
@@ -717,7 +775,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 function clipRecord() {
   return { id: clip.id, name: clip.name, crew: clip.crew || '', created: clip.created, updated: Date.now(),
     duration: clip.duration, w: clip.w, h: clip.h, fps: clip.fps, fpsKnown: clip.fpsKnown, size: clip.size, thumb: clip.thumb || null,
-    strokes: state.strokes, markers: state.markers, seats: state.seats };
+    strokes: state.strokes, markers: state.markers, seats: state.seats, seatMode: state.seatMode, timeScale: state.timeScale };
 }
 let saveTimer = 0;
 function scheduleSave() { if (!clip || !clip.saved) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); }
@@ -825,7 +883,7 @@ async function openClip(blob, rec) {
   layout(); setupStrip();
   video.defaultPlaybackRate = video.playbackRate = state.rate;
   setTime(timeOfFrame(0));            // also makes iOS paint the first frame
-  updatePlayUI(); updateToolbar();
+  updatePlayUI(); updateToolbar(); updateStrokesChip();
   $('#toast').classList.remove('show');
   setBusy(null);
   if (!rec) addToLibrary(blob);
@@ -1307,6 +1365,7 @@ function updateTimeUI() {
   $('#tCur').textContent = fmtTime(t);
   $('#frameText').textContent = `Frame ${f + 1} of ${totalFrames()}` + (clip.fpsKnown ? '' : ' (30 fps assumed)');
   stripEl.setAttribute('aria-valuenow', t.toFixed(2)); stripEl.setAttribute('aria-valuetext', fmtTime(t));
+  updateMarkerUI();
 }
 video.addEventListener('play', () => { updatePlayUI(); invalidate(); });
 video.addEventListener('pause', () => {
@@ -1316,6 +1375,129 @@ video.addEventListener('pause', () => {
 video.addEventListener('ended', () => { video.pause(); if (clip) { logical = clip.duration; strip.time = clip.duration; } updatePlayUI(); dirty.strip = dirty.time = true; invalidate(); });
 video.addEventListener('seeked', () => { flushSeek(); invalidate('time'); });
 video.addEventListener('error', () => { if (clip) { toast('Playback stopped: the browser could not decode this video.'); } });
+
+/* --------------------------------------------------- 7b stroke markers
+   Marks are stored as frame-centre times in video seconds. state.timeScale
+   converts to real seconds for slow-motion footage (¼ speed → 0.25). */
+const MK = { c: { name: 'Catch', color: '#30D158' }, f: { name: 'Finish', color: '#5AB0FF' }, s: { name: 'Seat catch', color: '#FFFFFF' } };
+const seatName = n => n === 1 ? 'Bow' : n === state.seats ? 'Stroke' : String(n);
+const curFrame = () => frameOf(isPlaying() ? video.currentTime : logical);
+function toggleMarker(k, seat) {
+  if (!clip) return;
+  const f = curFrame(), t = timeOfFrame(f), before = state.markers;
+  const i = before.findIndex(m => m.k === k && frameOf(m.t) === f && (k !== 's' || m.seat === seat));
+  if (i >= 0) {
+    state.markers = before.filter((_, j) => j !== i);
+    toast((k === 's' ? seatName(seat) + ' catch' : MK[k].name) + ' mark removed', { action: 'Undo', onAction: () => setMarkers(before) });
+  } else {
+    // A seat can only catch once per stroke: replace its mark if one is within the same stroke window.
+    let list = before;
+    if (k === 's') list = before.filter(m => !(m.k === 's' && m.seat === seat && Math.abs(m.t - t) * state.timeScale < 0.4));
+    state.markers = [...list, k === 's' ? { t, k, seat } : { t, k }].sort((a, b) => a.t - b.t);
+  }
+  afterMarkersChange();
+}
+function setMarkers(list) { state.markers = list; afterMarkersChange(); }
+function afterMarkersChange() {
+  scheduleSave(); dirty.strip = dirty.time = true; invalidate();
+  updateStrokesChip();
+  if (openPop === $('#strokesPop')) renderStrokes();
+}
+function strokeStats() {
+  const ts = state.timeScale;
+  const c = state.markers.filter(m => m.k === 'c').map(m => m.t), f = state.markers.filter(m => m.k === 'f').map(m => m.t);
+  const rows = c.map((t, i) => {
+    const next = c[i + 1], fin = f.find(x => x > t && (next === undefined || x < next));
+    const r = { n: i + 1, t, rate: next !== undefined ? 60 / ((next - t) * ts) : null,
+      drive: fin !== undefined ? (fin - t) * ts : null, recovery: fin !== undefined && next !== undefined ? (next - fin) * ts : null };
+    r.ratio = r.drive && r.recovery ? r.recovery / r.drive : null;
+    return r;
+  });
+  const avg = k => { const v = rows.map(r => r[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  return { rows, rate: avg('rate'), drive: avg('drive'), recovery: avg('recovery'), ratio: avg('ratio') };
+}
+/* Seat catches within 0.4 s (real time) of each other belong to the same stroke. */
+function seatClusters() {
+  const out = []; let cur = null;
+  for (const m of state.markers) {
+    if (m.k !== 's') continue;
+    if (!cur || (m.t - cur.t0) * state.timeScale > 0.4) { cur = { t0: m.t, bySeat: new Map() }; out.push(cur); }
+    cur.bySeat.set(m.seat, m.t);
+  }
+  return out.map(c => {
+    const marks = [...c.bySeat].map(([seat, t]) => ({ seat, t })).sort((a, b) => a.seat - b.seat);
+    const ts = marks.map(m => m.t), lo = Math.min(...ts), hi = Math.max(...ts);
+    return { t: lo, marks, frames: Math.round((hi - lo) * clip.fps), ms: Math.round((hi - lo) * state.timeScale * 1000), lo, hi };
+  });
+}
+const f2 = (v, d = 1) => v == null ? '–' : v.toFixed(d);
+function updateStrokesChip() {
+  const st = clip ? strokeStats() : null;
+  $('#strokesBtn').textContent = st && st.rate ? f2(st.rate) + ' spm' : 'Strokes';
+}
+function renderStrokes() {
+  const pop = $('#strokesPop'), st = strokeStats(), cl = seatClusters();
+  const slow = { 1: 'Normal', 0.5: '½', 0.25: '¼', 0.125: '⅛' };
+  let h = '<h3>Stroke timing</h3>';
+  h += `<div class="stats"><div class="stat lead"><b class="tc">${f2(st.rate)}</b><span>strokes/min</span></div>
+    <div class="stat"><b class="tc">${f2(st.drive, 2)}</b><span>drive, s</span></div>
+    <div class="stat"><b class="tc">${f2(st.recovery, 2)}</b><span>recovery, s</span></div>
+    <div class="stat"><b class="tc">${st.ratio ? '1 : ' + f2(st.ratio) : '–'}</b><span>drive : recovery</span></div></div>`;
+  if (st.rows.length < 2) h += '<p class="sp-empty">Pause on the frame where the blades go in and tap Catch, then do the same at the finish. Two catches give the rate.</p>';
+  if (st.rows.length) {
+    h += '<table class="sp-table"><thead><tr><th>Stroke</th><th>Catch at</th><th>Rate</th><th>Drive</th><th>Recovery</th><th>Ratio</th></tr></thead><tbody>';
+    for (const r of st.rows) h += `<tr class="jump" data-t="${r.t}"><td>${r.n}</td><td class="tc">${fmtTime(r.t)}</td><td class="tc">${f2(r.rate)}</td><td class="tc">${f2(r.drive, 2)}</td><td class="tc">${f2(r.recovery, 2)}</td><td class="tc">${r.ratio ? '1 : ' + f2(r.ratio) : '–'}</td></tr>`;
+    h += '</tbody></table>';
+  }
+  h += `<div class="sp-row"><span>Footage speed</span><div class="seg" id="tsSeg">${[1, 0.5, 0.25, 0.125].map(v => `<button data-v="${v}" aria-pressed="${state.timeScale === v}">${slow[v]}</button>`).join('')}</div></div>`;
+  h += '<h3>Crew timing</h3>';
+  h += `<div class="sp-row"><span>Boat</span><div class="seg" id="seatsSeg">${[2, 4, 8].map(v => `<button data-v="${v}" aria-pressed="${state.seats === v}">${v}</button>`).join('')}</div>
+    <button class="mi" id="seatModeBtn" role="menuitemcheckbox" aria-checked="${state.seatMode}" style="width:auto;flex:1;min-width:200px">Mark catches seat by seat<span class="switch"></span></button></div>`;
+  if (!cl.length) h += '<p class="sp-empty">Turn on seat-by-seat marking, then tap Catch on the frame each blade goes in and pick the seat. Each stroke shows how many frames separate the first and last blade.</p>';
+  for (const c of cl) {
+    const span = Math.max(c.hi - c.lo, 1e-6);
+    h += `<div class="cluster"><p>Catch at <span class="tc">${fmtTime(c.t)}</span>: <b class="tc">${c.frames} frame${c.frames === 1 ? '' : 's'}</b> (${c.ms} ms) from first to last blade</p>`;
+    for (const m of c.marks) {
+      const off = Math.round((m.t - c.lo) * state.timeScale * 1000), pos = c.hi > c.lo ? (m.t - c.lo) / span * 100 : 0;
+      h += `<div class="seatbar"><span>${seatName(m.seat)}</span><span class="tr"><i style="left:${pos.toFixed(1)}%"></i></span><span class="tc">${off ? '+' + off + ' ms' : 'first'}</span></div>`;
+    }
+    h += '</div>';
+  }
+  if (state.markers.length) h += '<div class="psep"></div><button class="mi danger" id="clearMarks"><svg class="ic"><use href="#i-clear"/></svg>Clear all markers</button>';
+  pop.innerHTML = h;
+  for (const tr of pop.querySelectorAll('tr.jump')) tr.onclick = () => { if (isPlaying()) video.pause(); setTime(Number(tr.dataset.t)); };
+  for (const b of pop.querySelectorAll('#tsSeg button')) b.onclick = () => { state.timeScale = Number(b.dataset.v); afterMarkersChange(); };
+  for (const b of pop.querySelectorAll('#seatsSeg button')) b.onclick = () => { state.seats = Number(b.dataset.v); state.markers = state.markers.filter(m => m.k !== 's' || m.seat <= state.seats); afterMarkersChange(); };
+  pop.querySelector('#seatModeBtn').onclick = () => { state.seatMode = !state.seatMode; afterMarkersChange(); };
+  const cm = pop.querySelector('#clearMarks');
+  if (cm) cm.onclick = () => { const before = state.markers; setMarkers([]); toast('Markers cleared', { action: 'Undo', onAction: () => setMarkers(before) }); };
+}
+function openSeatPicker() {
+  const g = $('#seatGrid'), f = curFrame();
+  g.replaceChildren(...Array.from({ length: state.seats }, (_, i) => {
+    const n = i + 1, b = document.createElement('button');
+    b.textContent = seatName(n);
+    b.setAttribute('aria-pressed', String(state.markers.some(m => m.k === 's' && m.seat === n && frameOf(m.t) === f)));
+    b.onclick = () => { toggleMarker('s', n); closePops(); };
+    return b;
+  }));
+  showPop($('#seatPop'), $('#catchBtn'), 'top');
+}
+function catchPressed() { if (!clip) return; if (state.seatMode) openSeatPicker(); else toggleMarker('c'); }
+function updateMarkerUI() {
+  if (!clip) return;
+  const f = curFrame(), here = state.markers.filter(m => frameOf(m.t) === f);
+  $('#catchBtn').setAttribute('aria-pressed', String(here.some(m => m.k === 'c' || m.k === 's')));
+  $('#finishBtn').setAttribute('aria-pressed', String(here.some(m => m.k === 'f')));
+  const badge = $('#mkBadge');
+  if (!here.length) { badge.hidden = true; return; }
+  const c = here.find(m => m.k === 'c'), fi = here.find(m => m.k === 'f'), seats = here.filter(m => m.k === 's');
+  let text, color;
+  if (c) { const n = state.markers.filter(m => m.k === 'c' && m.t <= c.t).length; text = `Catch, stroke ${n}`; color = MK.c.color; }
+  else if (fi) { text = 'Finish'; color = MK.f.color; }
+  else { text = 'Catch: ' + seats.map(m => seatName(m.seat)).join(', '); color = MK.c.color; }
+  badge.style.setProperty('--c', color); badge.querySelector('span').textContent = text; badge.hidden = false;
+}
 
 /* ------------------------------------------------- 8 filmstrip scrubber
    A scroll wheel: the gold playhead stays in the centre and the strip slides
@@ -1396,6 +1578,15 @@ function drawStrip() {
   ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.beginPath();
   for (let k = Math.ceil(tA / major); k * major <= tB + 1e-6; k++) { const x = Math.round(x0 + k * major * pps); ctx.moveTo(x, H * 0.2); ctx.lineTo(x, H * 0.8); }
   ctx.stroke();
+  // Stroke markers: catch and finish as full-height lines with a cap, seat catches as dots.
+  ctx.shadowBlur = 3; ctx.shadowColor = 'rgba(0,0,0,.7)';
+  for (const m of state.markers) {
+    const x = x0 + m.t * pps; if (x < L - 6 || x > Rr + 6) continue;
+    ctx.fillStyle = ctx.strokeStyle = MK[m.k].color;
+    if (m.k === 's') { ctx.beginPath(); ctx.arc(x, H - 9, 3.5, 0, 6.2832); ctx.fill(); continue; }
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 6, 0); ctx.lineTo(x + 6, 0); ctx.lineTo(x, 8); ctx.closePath(); ctx.fill();
+  }
   ctx.restore();
 }
 function onStripDown(e) {
@@ -1620,7 +1811,8 @@ async function exportVideo() {
 
 function saveAnnotations() {
   if (!clip) return;
-  const data = { format: 'usbc-video-annotations', version: 1, clip: { name: clip.name, width: clip.w, height: clip.h, duration: clip.duration, fps: clip.fps }, strokes: state.strokes };
+  const data = { format: 'usbc-video-annotations', version: 2, clip: { name: clip.name, crew: clip.crew || '', width: clip.w, height: clip.h, duration: clip.duration, fps: clip.fps },
+    strokes: state.strokes, markers: state.markers, seats: state.seats, timeScale: state.timeScale };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   saveBlob(blob, `${safeName(clip.name)}-drawings.json`);
 }
@@ -1640,6 +1832,7 @@ async function loadAnnotations(file) {
     if (!data || data.format !== 'usbc-video-annotations' || !Array.isArray(data.strokes)) throw new Error('format');
     const list = data.strokes.slice(0, 5000).map(sanitizeStroke).filter(Boolean);
     pendingAngle = null; commit(list);
+    if (Array.isArray(data.markers)) { restoreMarkers(data); afterMarkersChange(); }
     toast(list.length ? `Loaded ${list.length} drawing${list.length === 1 ? '' : 's'}` : 'That file has no drawings in it', list.length ? { action: 'Undo', onAction: undo } : undefined);
   } catch (e) { toast('That file is not a drawings file saved from this app.'); }
 }
@@ -1765,7 +1958,7 @@ $('#titleBtn').addEventListener('click', openDetails);
 $('#exportBtn').addEventListener('click', e => showPop($('#exportPop'), e.currentTarget, 'below'));
 $('#mPng').addEventListener('click', () => { closePops(); exportPNG(); });
 $('#mVideo').addEventListener('click', () => { closePops(); exportVideo(); });
-$('#mSave').addEventListener('click', () => { closePops(); if (!state.strokes.length) toast('There are no drawings to save yet.'); else saveAnnotations(); });
+$('#mSave').addEventListener('click', () => { closePops(); if (!state.strokes.length && !state.markers.length) toast('There are no drawings or markers to save yet.'); else saveAnnotations(); });
 $('#mLoad').addEventListener('click', () => { closePops(); $('#jsonInput').click(); });
 $('#mFinger').addEventListener('click', () => { state.fingerDraw = !state.fingerDraw; updateToolbar(); });
 
@@ -1825,6 +2018,9 @@ function holdRepeat(btn, fn) {                      // tap = one frame, hold = k
 holdRepeat($('#prevBtn'), () => stepFrame(-1));
 holdRepeat($('#nextBtn'), () => stepFrame(1));
 $('#speedBtn').addEventListener('click', e => showPop($('#speedPop'), e.currentTarget, 'top'));
+$('#catchBtn').addEventListener('click', catchPressed);
+$('#finishBtn').addEventListener('click', () => toggleMarker('f'));
+$('#strokesBtn').addEventListener('click', e => { if (openPop !== $('#strokesPop')) renderStrokes(); showPop($('#strokesPop'), e.currentTarget, 'top'); });
 for (const b of $$('#speedPop .mi')) b.addEventListener('click', () => { state.rate = Number(b.dataset.rate); video.defaultPlaybackRate = video.playbackRate = state.rate; closePops(); updateToolbar(); });
 stripEl.addEventListener('pointerdown', onStripDown);
 stripEl.addEventListener('pointermove', onStripMove);
@@ -1855,6 +2051,7 @@ document.addEventListener('keydown', e => {
   else if (!mod && !e.altKey) {
     const k = e.key.toLowerCase();
     if (k === 'd') setTool('pen'); else if (k === 'l') setTool('line'); else if (k === 'a') setTool('angle'); else if (k === 'e') setTool('eraser');
+    else if (k === 'c') catchPressed(); else if (k === 'f') toggleMarker('f');
   }
 });
 
@@ -1880,7 +2077,7 @@ window.__usbc = {
   get clip() { return clip; }, get strokes() { return state.strokes; }, get view() { return { ...view }; },
   get time() { return isPlaying() ? video.currentTime : logical; }, get frame() { return clip ? frameOf(isPlaying() ? video.currentTime : logical) : 0; },
   get playing() { return isPlaying(); }, get thumbs() { return strip.thumbs.filter(Boolean).length + '/' + strip.n; },
-  get markers() { return state.markers; }, videoRect, angleDegrees, openFile, saveNow, LIB
+  get markers() { return state.markers; }, strokeStats, seatClusters, videoRect, angleDegrees, openFile, saveNow, LIB
 };
 })();
 </script>
