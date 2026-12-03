@@ -340,6 +340,17 @@ body.cmp-side #toast{bottom:calc(196px + var(--sab))}
 #cmpBtn[aria-pressed="true"]{background:var(--gold);color:var(--navy-950);border-color:var(--gold)}
 @media (max-width:640px){#cmpBtn span{display:none}}
 
+/* ---------- Voice-over ---------- */
+#recBtn{min-height:38px;padding:0 14px}
+.recdot{width:12px;height:12px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px rgba(255,90,82,.25)}
+#recBtn.recording{background:var(--danger);color:#fff;border-color:var(--danger)}
+#recBtn.recording .recdot{background:#fff;border-radius:3px;box-shadow:none}
+.recpill{right:68px;top:12px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;background:var(--danger);color:#fff;font-size:13px;font-weight:700;pointer-events:none}
+.recpill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (max-width:640px){#recBtn span:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){.recpill i{animation:none}}
+
 /* ---------- Popovers ---------- */
 .pop{
   position:fixed;z-index:30;min-width:180px;padding:6px;border-radius:14px;background:var(--navy-800);
@@ -479,6 +490,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       <button class="ibtn danger" id="binBtn" aria-label="Delete clip" title="Delete clip"><svg class="ic" style="width:21px;height:21px"><use href="#i-trash"/></svg></button>
     </div>
     <div class="right">
+      <button class="btn btn-ghost" id="recBtn" title="Record a voice-over of what is on screen"><span class="recdot"></span><span id="recLabel">Voice-over</span></button>
       <button class="btn btn-ghost" id="cmpBtn" aria-pressed="false" title="Compare with another clip"><svg class="ic"><use href="#i-compare"/></svg><span>Compare</span></button>
       <button class="btn btn-ghost" id="exportBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-share"/></svg><span>Export</span></button>
     </div>
@@ -494,6 +506,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     <div id="hint" class="stage-ui hint" hidden></div>
     <div id="mkBadge" class="stage-ui mkbadge" hidden aria-live="polite"><i></i><span></span></div>
     <div id="cmpTag" class="stage-ui cmptag" hidden></div>
+    <div id="recPill" class="stage-ui recpill" hidden><i></i><span id="recTime" class="tc">0:00</span></div>
     <div id="cmpBar" class="stage-ui cmpbar" hidden role="group" aria-label="Comparison controls">
       <span class="cmp-b">B <b id="cmpTime" class="tc">0:00.00</b></span>
       <button id="cmpPrev" aria-label="Move clip B back one frame" title="Clip B back one frame"><svg class="ic"><use href="#i-prev"/></svg></button>
@@ -761,7 +774,7 @@ function tick(ts) {
    several readiness events, and only succeed once the frame size is known. */
 function loadInto(v, url, kick = true) {
   return new Promise((res, rej) => {
-    let done = false;
+    let done = false, kickP = Promise.resolve();
     const wasMuted = v.muted;
     const evs = ['loadedmetadata', 'loadeddata', 'canplay', 'durationchange', 'resize', 'timeupdate'];
     const check = () => { if (v.videoWidth > 0 && v.videoHeight > 0 && (v.duration > 0 || v.duration === Infinity)) fin(true); };
@@ -770,8 +783,12 @@ function loadInto(v, url, kick = true) {
       if (done) return; done = true;
       for (const e of evs) v.removeEventListener(e, check);
       v.removeEventListener('error', onErr); clearTimeout(to); clearInterval(iv);
-      if (kick) { try { v.pause(); } catch (e) {} v.muted = wasMuted; }
-      if (ok) res(); else { const err = new Error('load'); err.code = v.error ? v.error.code : 0; rej(err); }
+      // Let the loading play() settle before pausing, so a late pause cannot stop
+      // playback that other code starts straight after loading.
+      Promise.race([kickP, sleep(1500)]).then(() => {
+        if (kick) { try { v.pause(); } catch (e) {} v.muted = wasMuted; }
+        if (ok) res(); else { const err = new Error('load'); err.code = v.error ? v.error.code : 0; rej(err); }
+      });
     };
     for (const e of evs) v.addEventListener(e, check);
     v.addEventListener('error', onErr);
@@ -780,7 +797,7 @@ function loadInto(v, url, kick = true) {
     v.src = url; v.load();
     if (kick) {
       v.muted = true;
-      try { const pr = v.play(); if (pr && pr.then) pr.then(() => { if (done) { try { v.pause(); } catch (e) {} } }, () => {}); } catch (e) {}
+      try { const pr = v.play(); if (pr && pr.then) kickP = pr.catch(() => {}); } catch (e) {}
     }
   });
 }
@@ -1596,6 +1613,14 @@ function syncB(force) {
   }
   $('#cmpTime').textContent = out ? (t <= 0 ? 'not started' : 'ended') : fmtTime(t);
 }
+function bRect() {
+  if (cmp.mode === 'side') {
+    const ax = Math.ceil(stageW / 2) + 1, aw = stageW - ax, s = Math.min(aw / cmp.w, stageH / cmp.h), w = cmp.w * s, h = cmp.h * s;
+    return { x: ax + (aw - w) / 2, y: (stageH - h) / 2, w, h };
+  }
+  const R = videoRect(), s = Math.min(R.w / cmp.w, R.h / cmp.h), w = cmp.w * s, h = cmp.h * s;   // overlay: fit inside A's picture
+  return { x: R.x + (R.w - w) / 2, y: R.y + (R.h - h) / 2, w, h, box: R };
+}
 function placeB() {
   const on = cmp.on && clip;
   videoB.hidden = !on; $('#cmpDiv').hidden = !(on && cmp.mode === 'side'); $('#cmpTag').hidden = !(on && cmp.mode === 'side');
@@ -1881,6 +1906,113 @@ document.addEventListener('pointerdown', e => {
   if (openPop && !openPop.contains(e.target) && !(openPop._anchor && openPop._anchor.contains(e.target))) { popDismiss = { ts: e.timeStamp, id: openPop.id }; closePops(); }
 }, true);
 
+/* ------------------------------------------------------- 9b voice-over
+   Records the stage as it looks (clip A, clip B, zoom, drawings appearing,
+   marker badge) with the coach's microphone, into one video. */
+const vo = { on: false, mr: null, mic: null, canvas: null, raf: 0, t0: 0, timer: 0, chunks: [], muted: false, W: 0, H: 0, mime: '', cancelled: false };
+const VO_MAX_S = 600;
+function paintStage(g, k) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#02050A'; g.fillRect(0, 0, vo.W, vo.H);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  const R = videoRect();
+  g.save(); clipToArea(g);
+  try { g.drawImage(video, R.x, R.y, R.w, R.h); } catch (e) {}
+  g.restore();
+  if (cmp.on) {
+    const B = bRect();
+    g.save();
+    if (cmp.mode === 'overlay') g.globalAlpha = cmp.opacity;
+    else { g.beginPath(); g.rect(Math.ceil(stageW / 2) + 1, 0, stageW, stageH); g.clip(); }
+    try { g.drawImage(videoB, B.x, B.y, B.w, B.h); } catch (e) {}
+    g.restore();
+    if (cmp.mode === 'side') { g.fillStyle = '#0A1A33'; g.fillRect(stageW / 2 - 1, 0, 2, stageH); }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(ink, 0, 0, vo.W, vo.H); g.drawImage(live, 0, 0, vo.W, vo.H);
+  const badge = $('#mkBadge');
+  if (!badge.hidden) {                       // keep the catch/finish label in the recording
+    g.setTransform(k, 0, 0, k, 0, 0);
+    const text = badge.querySelector('span').textContent, fs = 14;
+    g.font = `650 ${fs}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`;
+    const w = g.measureText(text).width + 40, h = 30, x = 12, y = stageH - 12 - h;
+    g.fillStyle = 'rgba(10,26,51,.85)'; roundRect(g, x, y, w, h, 15); g.fill();
+    g.fillStyle = badge.style.getPropertyValue('--c') || '#30D158'; g.beginPath(); g.arc(x + 17, y + h / 2, 5, 0, 6.2832); g.fill();
+    g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(text, x + 30, y + h / 2 + 0.5);
+  }
+}
+function setRecUI(on) {
+  const b = $('#recBtn'); b.classList.toggle('recording', on);
+  $('#recLabel').textContent = on ? 'Stop' : 'Voice-over';
+  b.setAttribute('aria-label', on ? 'Stop recording the voice-over' : 'Record a voice-over');
+  $('#recPill').hidden = !on;
+  for (const id of ['#exportBtn', '#cmpBtn', '#backBtn', '#binBtn']) $(id).disabled = on;
+}
+async function startVoiceOver() {
+  if (!clip || vo.on || exportJob) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    toast('This browser cannot record a voice-over. Update iPadOS and use Safari.'); return;
+  }
+  let mic;
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) {
+    toast(window.top !== window ? 'The microphone is blocked inside Claude. Open the app from your own link (GitHub Pages) to record voice-overs.'
+      : e && e.name === 'NotAllowedError' ? 'Microphone access was refused. Allow it in Settings → Apps → Safari → Microphone, then try again.'
+      : 'The microphone could not be started.');
+    return;
+  }
+  const k = Math.min(2, 1920 / Math.max(stageW, 1));
+  vo.W = Math.max(2, Math.round(stageW * k / 2) * 2); vo.H = Math.max(2, Math.round(stageH * k / 2) * 2);
+  const canvas = document.createElement('canvas'); canvas.width = vo.W; canvas.height = vo.H; canvas.style.cssText = 'width:8px;height:8px';
+  $('#xHolder').appendChild(canvas);
+  const g = canvas.getContext('2d', { alpha: false });
+  const kx = vo.W / stageW;
+  const loop = () => { if (!vo.on) return; paintStage(g, kx); vo.raf = requestAnimationFrame(loop); };
+  let stream;
+  try { stream = canvas.captureStream(30); } catch (e) { mic.getTracks().forEach(t => t.stop()); canvas.remove(); toast('This browser cannot record the screen.'); return; }
+  for (const t of mic.getAudioTracks()) stream.addTrack(t);
+  let mr = null, mime = '';
+  const bits = Math.round(clamp(vo.W * vo.H * 30 * 0.12, 2.5e6, 12e6));
+  for (const type of REC_TYPES) {
+    try {
+      if (type && !MediaRecorder.isTypeSupported(type)) continue;
+      mr = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 128000 } : { videoBitsPerSecond: bits });
+      mime = type || mr.mimeType || 'video/mp4'; break;
+    } catch (e) { mr = null; }
+  }
+  if (!mr) { mic.getTracks().forEach(t => t.stop()); canvas.remove(); toast('This browser could not start a recording.'); return; }
+  Object.assign(vo, { on: true, mr, mic, canvas, mime, chunks: [], cancelled: false, muted: video.muted, t0: performance.now() });
+  video.muted = true;                        // the clip's own sound would echo into the microphone
+  mr.ondataavailable = e => { if (e.data && e.data.size) vo.chunks.push(e.data); };
+  mr.onstop = finishVoiceOver;
+  mr.onerror = () => { if (vo.on) stopVoiceOver(); };
+  closePops(); paintStage(g, kx); mr.start(1000); loop();
+  setRecUI(true);
+  vo.timer = setInterval(() => {
+    const sec = (performance.now() - vo.t0) / 1000;
+    $('#recTime').textContent = fmtTime(sec).replace(/\.\d+$/, '');
+    if (sec >= VO_MAX_S) { stopVoiceOver(); toast('Voice-overs stop after 10 minutes.'); }
+  }, 250);
+  toast('Recording. Talk, play, scrub and draw; tap Stop when you are done.');
+}
+function stopVoiceOver(cancel) {
+  if (!vo.on) return;
+  vo.on = false; vo.cancelled = !!cancel;
+  cancelAnimationFrame(vo.raf); clearInterval(vo.timer);
+  try { if (vo.mr.state !== 'inactive') vo.mr.stop(); else finishVoiceOver(); } catch (e) { finishVoiceOver(); }
+}
+function finishVoiceOver() {
+  if (vo.mic) vo.mic.getTracks().forEach(t => t.stop());
+  if (vo.canvas) vo.canvas.remove();
+  video.muted = vo.muted; setRecUI(false);
+  const chunks = vo.chunks; vo.chunks = []; vo.mr = null; vo.mic = null;
+  if (vo.cancelled || !clip) return;
+  const type = (vo.mime.split(';')[0] || 'video/mp4'), ext = type.includes('webm') ? 'webm' : 'mp4';
+  const blob = new Blob(chunks, { type });
+  if (!blob.size) { toast('The recording came out empty. Try again.'); return; }
+  const secs = Math.round((performance.now() - vo.t0) / 1000);
+  showResult(blob, `${safeName(clip.name)}-voice-over.${ext}`, 'video', `${secs} s, ${vo.W} × ${vo.H}, with your voice.`);
+}
+
 /* ---------------------------------------------------------------- 10 export */
 function renderOverlayAt(W, H) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -1911,7 +2043,7 @@ let exportJob = null;
    every frame is painted to a canvas with the drawings on top, and the canvas
    (plus the clip's audio) is recorded with MediaRecorder. */
 async function exportVideo() {
-  if (!clip || exportJob) return;
+  if (!clip || exportJob || vo.on) return;
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
     toast('This browser cannot record video. Update iPadOS, or save single frames as images.'); return;
   }
@@ -2093,7 +2225,7 @@ function showResult(blob, name, kind, body) {
   const m = $('#resultModal'), pv = $('#rPreview');
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = URL.createObjectURL(blob);
-  $('#rTitle').textContent = kind === 'image' ? 'Image ready' : 'Video ready';
+  $('#rTitle').textContent = kind === 'image' ? 'Image ready' : /voice-over/.test(name) ? 'Voice-over ready' : 'Video ready';
   $('#rBody').textContent = body;
   pv.innerHTML = '';
   const el = document.createElement(kind === 'image' ? 'img' : 'video');
@@ -2112,6 +2244,7 @@ function showResult(blob, name, kind, body) {
 }
 async function leaveClip(viaBin) {
   if (!clip) return;
+  if (vo.on) { stopVoiceOver(); return; }
   if (viaBin) {
     const ok = await confirmDialog({ title: 'Delete this clip?', body: 'It is removed from this app with its drawings and markers. The original stays in Photos.', ok: 'Delete clip', danger: true });
     if (!ok) return;
@@ -2160,6 +2293,7 @@ $('#binBtn').addEventListener('click', () => leaveClip(true));
 $('#titleBtn').addEventListener('click', openDetails);
 $('#exportBtn').addEventListener('click', e => showPop($('#exportPop'), e.currentTarget, 'below'));
 $('#cmpBtn').addEventListener('click', openComparePicker);
+$('#recBtn').addEventListener('click', () => vo.on ? stopVoiceOver() : startVoiceOver());
 $('#cmpInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && clip) startCompare(f, null); });
 $('#cmpClose').addEventListener('click', () => closeCompare());
 $('#cmpAlign').addEventListener('click', () => alignCatches(false));
@@ -2275,7 +2409,7 @@ window.addEventListener('pagehide', () => { if (clip && clip.saved) saveNow(); }
 if ('ResizeObserver' in window) { new ResizeObserver(() => { if (clip) layout(); }).observe(stage); new ResizeObserver(() => { if (clip) layoutStrip(); }).observe(stripEl); }
 window.addEventListener('resize', () => { if (clip) layout(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (clip) layout(); }, 250));
-document.addEventListener('visibilitychange', () => { if (document.hidden && clip) { if (isPlaying() && !exportJob) video.pause(); saveNow(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && clip) { if (vo.on) stopVoiceOver(); if (isPlaying() && !exportJob) video.pause(); saveNow(); } });
 updateToolbar(); afterStrokesChange(true); renderLibrary();
 
 // Offline support when self-hosted (GitHub Pages / Netlify). Skipped inside Claude, where service workers are not allowed.
@@ -2289,6 +2423,7 @@ window.__usbc = {
   get time() { return isPlaying() ? video.currentTime : logical; }, get frame() { return clip ? frameOf(isPlaying() ? video.currentTime : logical) : 0; },
   get playing() { return isPlaying(); }, get thumbs() { return strip.thumbs.filter(Boolean).length + '/' + strip.n; },
   get markers() { return state.markers; }, strokeStats, seatClusters,
+  get recording() { return vo.on; },
   get cmp() { return { on: cmp.on, mode: cmp.offset !== undefined ? cmp.mode : '', offset: cmp.offset, bTime: videoB.currentTime, bPaused: videoB.paused, name: cmp.name }; }, videoRect, angleDegrees, openFile, saveNow, LIB
 };
 })();

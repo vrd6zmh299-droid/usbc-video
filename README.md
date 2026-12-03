@@ -1,8 +1,19 @@
 # USBC Video Analysis
 
 Frame-by-frame video review for rowing coaches, built for iPad and Apple Pencil.
-Load a clip from Photos, scrub it frame by frame, draw lines, freehand and angles on
-top, and export a still or a video with the drawings baked in.
+
+- **Review:** load a clip from Photos, scrub it frame by frame, draw freehand,
+  lines and measured angles on top, zoom in to 500%.
+- **Clip library:** clips, drawings and markers stay on the iPad, grouped by crew.
+- **Catch and finish markers:** stroke rate, drive, recovery and ratio per stroke;
+  seat-by-seat catch timing in frames and milliseconds; a footage-speed setting
+  for slow-motion clips.
+- **Compare:** two clips side by side or overlaid, stepping together, lined up
+  at the catch.
+- **Voice-over:** record what is on screen with your voice, as one video for the
+  athlete.
+- **Export:** a still at full resolution, a video with the drawings baked in, or
+  the drawings and markers as a file.
 
 Everything runs in the browser. Videos never leave the device: there is no server
 and no account.
@@ -11,6 +22,12 @@ and no account.
 
 Open the hosted link in Safari on the iPad, then Share → Add to Home Screen.
 After the first visit it opens offline.
+
+Voice-over needs the microphone, which only works when the app is opened from
+its own link (GitHub Pages, Netlify), not inside another app's frame.
+
+Shortcuts with a keyboard: Space play/pause, ←/→ one frame (Shift for 10),
+C catch, F finish, D/L/A/E tools, Cmd/Ctrl+Z undo.
 
 ## Host it
 
@@ -38,7 +55,7 @@ Bump `VERSION` in `sw.js` when you add or rename files, so iPads pick up the cha
 ```sh
 pip install playwright && python3 -m playwright install chromium
 sh tests/make_samples.sh          # needs ffmpeg
-for t in t1 t2 t3 t4 t5_offline; do python3 tests/$t.py; done
+for t in t1 t2 t3 t4 t5_offline t6_library t7_markers t8_compare t9_voiceover; do python3 tests/$t.py; done
 ```
 
 The tests drive the app in headless Chrome with simulated pen, touch and mouse

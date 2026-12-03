@@ -8,18 +8,20 @@ Constraints for every change: keep it a static site with no build step, keep
 videos on the device, keep it working in Safari on iPadOS 16+ with Apple Pencil,
 keep `index.html` working as a single file, and add tests in `tests/`.
 
+## Done
+
+- Clip library on the device, grouped by crew.
+- Catch and finish markers: rate, drive, recovery, ratio; seat-by-seat catch timing.
+- Side-by-side and overlay comparison, lined up at the catch.
+- Voice-over recording of the screen with the coach's voice.
+
 ## Next
 
-1. **Voice-over feedback.** Record the microphone while the coach scrubs, plays
-   and draws; export one video of the session (picture, drawings as they appear,
-   coach's voice). This was Coach's Eye's signature feature.
-2. **Catch and finish markers.** Tap to mark catches and finishes on the timeline.
-   Show stroke rate, drive:recovery ratio and, with one marker per seat, the frames
-   between each seat's catch (crew synchronisation).
-3. **Side-by-side compare.** Two clips side by side or overlaid, aligned at a
-   chosen catch, stepping together frame by frame.
-4. **Clip library.** Clips and their drawings saved on the iPad (IndexedDB),
-   grouped by crew and date, reopened with one tap.
+- Check on a real iPad with Apple Pencil: pressure, palm rejection, Safari's
+  recorder for video export and voice-over, storage limits with long 4K clips.
+- Show the stroke-rate numbers in exported videos and voice-overs.
+- Share a clip with its drawings and markers to another coach's iPad (export and
+  import one file containing video and notes).
 
 ## Later
 
