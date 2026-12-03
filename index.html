@@ -310,6 +310,36 @@ svg{display:block}
 .seatgrid button[aria-pressed="true"]{background:var(--catch);color:var(--navy-950)}
 #seatPop p{margin:0 0 8px;font-size:13px;color:var(--text-dim)}
 
+/* ---------- Compare ---------- */
+#videoB{position:absolute;left:0;top:0;pointer-events:none;background:#000;object-fit:contain}
+.cmpdiv{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--navy-900);pointer-events:none}
+.cmpbar{
+  left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border-radius:22px;max-width:calc(100% - 24px);
+  background:rgba(10,26,51,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13.5px;font-weight:600;white-space:nowrap;
+}
+.cmpbar>button{height:36px;min-width:36px;padding:0 10px;border-radius:18px;display:grid;place-items:center}
+.cmpbar>button:active{background:var(--navy-700)}
+.cmpbar .ic{width:18px;height:18px}
+.cmpbar .seg{background:var(--navy-950)}
+.cmpbar .seg button{height:30px}
+.cmpbar input[type=range]{width:90px;flex:none;height:36px}
+.cmp-b{display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;color:var(--text-dim)}
+.cmp-b b{color:var(--white);font-weight:650}
+.cmptag{top:12px;padding:6px 12px;border-radius:14px;background:rgba(10,26,51,.82);font-size:13px;font-weight:650;pointer-events:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage.cmp-side .cmpbar{top:auto;bottom:12px}
+body.cmp-side #toast{bottom:calc(196px + var(--sab))}
+.cmp-list{display:grid;gap:8px;max-height:46vh;overflow-y:auto;margin:0 0 16px;overscroll-behavior:contain}
+.cmp-row{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:center;padding:6px;border-radius:12px;background:var(--navy-850);text-align:left}
+.cmp-row:active{background:var(--navy-700)}
+.cmp-row .th{width:80px;aspect-ratio:16/10;border-radius:8px;background:var(--navy-950) center/cover no-repeat}
+.cmp-row .nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-row .mt{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--text-dim);margin-top:3px}
+.topbar .right{display:flex;gap:8px;align-items:center}
+#cmpBtn{min-height:38px;padding:0 14px}
+#cmpBtn .ic{width:20px;height:20px}
+#cmpBtn[aria-pressed="true"]{background:var(--gold);color:var(--navy-950);border-color:var(--gold)}
+@media (max-width:640px){#cmpBtn span{display:none}}
+
 /* ---------- Popovers ---------- */
 .pop{
   position:fixed;z-index:30;min-width:180px;padding:6px;border-radius:14px;background:var(--navy-800);
@@ -418,6 +448,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M10 9.2v5.6l5-2.8z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19.5h14"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 19.5h14"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="1.6"/><rect x="13" y="5" width="8" height="14" rx="1.6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 
@@ -448,17 +479,30 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       <button class="ibtn danger" id="binBtn" aria-label="Delete clip" title="Delete clip"><svg class="ic" style="width:21px;height:21px"><use href="#i-trash"/></svg></button>
     </div>
     <div class="right">
+      <button class="btn btn-ghost" id="cmpBtn" aria-pressed="false" title="Compare with another clip"><svg class="ic"><use href="#i-compare"/></svg><span>Compare</span></button>
       <button class="btn btn-ghost" id="exportBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-share"/></svg><span>Export</span></button>
     </div>
   </header>
 
   <section id="stage" class="stage" aria-label="Video with drawing overlay">
     <video id="video" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+    <video id="videoB" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" hidden></video>
+    <div id="cmpDiv" class="cmpdiv" hidden></div>
     <canvas id="ink"></canvas>
     <canvas id="live"></canvas>
     <button id="zoomPill" class="stage-ui pill" aria-label="Reset zoom" title="Reset zoom"><span id="zoomText" class="tc">100%</span><svg class="ic"><use href="#i-reset"/></svg></button>
     <div id="hint" class="stage-ui hint" hidden></div>
     <div id="mkBadge" class="stage-ui mkbadge" hidden aria-live="polite"><i></i><span></span></div>
+    <div id="cmpTag" class="stage-ui cmptag" hidden></div>
+    <div id="cmpBar" class="stage-ui cmpbar" hidden role="group" aria-label="Comparison controls">
+      <span class="cmp-b">B <b id="cmpTime" class="tc">0:00.00</b></span>
+      <button id="cmpPrev" aria-label="Move clip B back one frame" title="Clip B back one frame"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button id="cmpNext" aria-label="Move clip B forward one frame" title="Clip B forward one frame"><svg class="ic"><use href="#i-next"/></svg></button>
+      <button id="cmpAlign" title="Line up the catch nearest this frame with clip B's">Line up catches</button>
+      <div class="seg" id="cmpMode"><button data-v="side" aria-pressed="true">Side by side</button><button data-v="overlay" aria-pressed="false">Overlay</button></div>
+      <input id="cmpOpacity" type="range" min="0.15" max="0.85" step="0.05" value="0.5" aria-label="How strongly clip B shows through" hidden>
+      <button id="cmpClose" aria-label="Close comparison" title="Close comparison"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
     <div class="stage-ui zoomctl">
       <button id="zoomIn" aria-label="Zoom in"><svg class="ic"><use href="#i-plus"/></svg></button>
       <div id="zoomTrack" class="ztrack" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="vertical" aria-valuemin="100" aria-valuemax="500" aria-valuenow="100">
@@ -555,6 +599,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <datalist id="crewList"></datalist>
   <div class="row"><button type="button" class="btn btn-ghost" id="dCancel">Cancel</button><button type="submit" class="btn btn-gold">Save</button></div>
 </form></div>
+<div id="cmpModal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+  <h2 id="cmpTitle">Compare with another clip</h2>
+  <p>It plays next to this one, frame by frame. Clips with catch markers line up at the catch.</p>
+  <div id="cmpList" class="cmp-list"></div>
+  <div class="row"><button class="btn btn-ghost" id="cmpCancel">Cancel</button><button class="btn" id="cmpPhotos">Choose from Photos</button></div>
+  <input id="cmpInput" type="file" accept="video/*,.mov,.mp4,.m4v,.3gp,.webm" hidden>
+</div></div>
 <div id="exportModal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xTitle">
   <h2 id="xTitle">Exporting video</h2>
   <canvas id="xCanvas" class="preview"></canvas>
@@ -679,6 +730,7 @@ function sanitizeMarkers(list) {
 const view = { zoom: 1, panX: 0, panY: 0 };
 let stageW = 0, stageH = 0, stageLeft = 0, stageTop = 0, dpr = 1;
 const base = { w: 0, h: 0 };          // video size on screen at 100% zoom
+let area = { x: 0, y: 0, w: 0, h: 0 }; // part of the stage clip A uses (left half when comparing side by side)
 let draw = null;                       // drawing gesture in progress
 let pendingAngle = null;               // angle with its first arm placed
 let logical = 0;                       // time we consider "current" while paused
@@ -697,7 +749,8 @@ function tick(ts) {
   if (dirty.live) { dirty.live = false; renderLive(); }
   if (dirty.strip) { dirty.strip = false; drawStrip(); }
   if (dirty.time) { dirty.time = false; updateTimeUI(); }
-  if (clip && (isPlaying() || inertia.active)) invalidate(); else lastTs = 0;
+  if (cmp.on) syncB();
+  if (clip && (isPlaying() || inertia.active || (cmp.on && cmp.pending != null))) invalidate(); else lastTs = 0;
 }
 
 /* --------------------------------------------------------- 3 loading a clip */
@@ -963,6 +1016,7 @@ function closeClip() {
   if (clip.saved) saveNow();
   try { video.pause(); } catch (e) {}
   inertia.active = false; scrub.active = false; draw = null; pendingAngle = null;
+  closeCompare(true);
   video.removeAttribute('src'); video.load();
   aux.removeAttribute('src'); aux.load();
   URL.revokeObjectURL(clip.url);
@@ -1014,8 +1068,9 @@ function layout() {
     c.width = Math.max(1, Math.round(stageW * dpr)); c.height = Math.max(1, Math.round(stageH * dpr));
     c.style.width = stageW + 'px'; c.style.height = stageH + 'px';
   }
+  area = cmp.on && cmp.mode === 'side' ? { x: 0, y: 0, w: Math.floor(stageW / 2) - 1, h: stageH } : { x: 0, y: 0, w: stageW, h: stageH };
   if (clip && stageW && stageH) {
-    const s = Math.min(stageW / clip.w, stageH / clip.h);
+    const s = Math.min(area.w / clip.w, area.h / clip.h);
     base.w = clip.w * s; base.h = clip.h * s;
     video.style.width = base.w + 'px'; video.style.height = base.h + 'px';
   }
@@ -1024,15 +1079,24 @@ function layout() {
 }
 function videoRect() {
   const w = base.w * view.zoom, h = base.h * view.zoom;
-  return { x: (stageW - w) / 2 + view.panX, y: (stageH - h) / 2 + view.panY, w, h };
+  return { x: area.x + (area.w - w) / 2 + view.panX, y: area.y + (area.h - h) / 2 + view.panY, w, h };
 }
 function applyView() {
   view.zoom = clamp(view.zoom, 1, MAX_ZOOM);
   const w = base.w * view.zoom, h = base.h * view.zoom;
-  const mx = Math.max(0, (w - stageW) / 2), my = Math.max(0, (h - stageH) / 2);
+  const mx = Math.max(0, (w - area.w) / 2), my = Math.max(0, (h - area.h) / 2);
   view.panX = clamp(view.panX, -mx, mx); view.panY = clamp(view.panY, -my, my);
   const R = videoRect();
   video.style.transform = `translate3d(${R.x}px,${R.y}px,0) scale(${view.zoom})`;
+  // When comparing side by side, crop clip A to its half so a zoomed image never covers clip B.
+  let cp = 'none';
+  if (cmp.on && cmp.mode === 'side') {
+    const z = view.zoom, l = Math.max(0, (area.x - R.x) / z), r = Math.max(0, (R.x + R.w - area.x - area.w) / z);
+    const t = Math.max(0, (area.y - R.y) / z), b = Math.max(0, (R.y + R.h - area.y - area.h) / z);
+    cp = `inset(${t}px ${r}px ${b}px ${l}px)`;
+  }
+  video.style.clipPath = cp; video.style.webkitClipPath = cp;
+  placeB();
   const pct = Math.round(view.zoom * 100), t = Math.log(view.zoom) / Math.log(MAX_ZOOM);
   $('#zoomText').textContent = pct + '%';
   $('#zoomThumb').style.bottom = `calc(10px + ${t} * (100% - 20px))`; $('#zoomFill').style.height = `calc(10px + ${t} * (100% - 20px))`;
@@ -1045,7 +1109,7 @@ function zoomAt(z, cx, cy) {
   const u = (cx - R.x) / R.w, v = (cy - R.y) / R.h;
   view.zoom = z;
   const w = base.w * z, h = base.h * z;
-  view.panX = cx - u * w - (stageW - w) / 2; view.panY = cy - v * h - (stageH - h) / 2;
+  view.panX = cx - (area.x + (area.w - w) / 2) - u * w; view.panY = cy - (area.y + (area.h - h) / 2) - v * h;
   applyView();
 }
 const localPoint = e => ({ x: e.clientX - stageLeft, y: e.clientY - stageTop });
@@ -1117,20 +1181,24 @@ function angleDegrees(s) {                                   // used by tests an
   let d = Math.atan2(by, bx) - Math.atan2(ay, ax); while (d > Math.PI) d -= 2 * Math.PI; while (d <= -Math.PI) d += 2 * Math.PI;
   return Math.abs(d) * 180 / Math.PI;
 }
+function clipToArea(ctx) { if (cmp.on && cmp.mode === 'side') { ctx.beginPath(); ctx.rect(area.x, area.y, area.w, area.h); ctx.clip(); } }
 function renderInk() {
   inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0); inkCtx.clearRect(0, 0, stageW, stageH);
-  if (clip) drawStrokes(inkCtx, state.strokes, videoRect());
+  if (!clip) return;
+  inkCtx.save(); clipToArea(inkCtx); drawStrokes(inkCtx, state.strokes, videoRect()); inkCtx.restore();
 }
 function renderLive() {
   liveCtx.setTransform(dpr, 0, 0, dpr, 0, 0); liveCtx.clearRect(0, 0, stageW, stageH);
   if (!clip) return;
   const R = videoRect();
+  liveCtx.save(); clipToArea(liveCtx);
   if (pendingAngle) drawStroke(liveCtx, pendingAngle, R);
   if (draw && draw.stroke) drawStroke(liveCtx, draw.stroke, R);
   if (draw && draw.tool === 'eraser' && draw.pos) {
     liveCtx.lineWidth = 1.5; liveCtx.strokeStyle = 'rgba(255,255,255,.9)';
     liveCtx.beginPath(); liveCtx.arc(draw.pos.x, draw.pos.y, 13, 0, 6.2832); liveCtx.stroke();
   }
+  liveCtx.restore();
 }
 function hitStroke(s, p, R) {
   const X = n => R.x + n * R.w, Y = n => R.y + n * R.h, tol = Math.max(13, s.w * R.w / 2 + 9);
@@ -1254,6 +1322,7 @@ function onStageDown(e) {
   // The tap that closes a menu is swallowed (except the eraser menu, so erasing can start at once).
   if (popDismiss.ts === e.timeStamp && popDismiss.id !== 'eraserPop') return;
   const p = localPoint(e), now = performance.now();
+  if (cmp.on && cmp.mode === 'side' && p.x > area.x + area.w) return;
   if (e.pointerType === 'touch') {
     if ((draw && draw.ptype === 'pen') || now - lastPen < PALM_MS) { ignored.add(e.pointerId); return; }
     if (touches.size === 0) touchStart = { t: now, view: { ...view } };
@@ -1368,6 +1437,7 @@ function updateTimeUI() {
   updateMarkerUI();
 }
 video.addEventListener('play', () => { updatePlayUI(); invalidate(); });
+video.addEventListener('ratechange', () => { if (cmp.on) videoB.playbackRate = video.playbackRate; });
 video.addEventListener('pause', () => {
   if (clip && !scrub.active && !inertia.active && seekTarget == null && !video.seeking) { logical = video.currentTime; strip.time = logical; }
   updatePlayUI(); dirty.strip = dirty.time = true; invalidate();
@@ -1497,6 +1567,139 @@ function updateMarkerUI() {
   else if (fi) { text = 'Finish'; color = MK.f.color; }
   else { text = 'Catch: ' + seats.map(m => seatName(m.seat)).join(', '); color = MK.c.color; }
   badge.style.setProperty('--c', color); badge.querySelector('span').textContent = text; badge.hidden = false;
+}
+
+/* ------------------------------------------------------- 7c compare
+   Clip B plays next to (or over) clip A. B's time is A's time + offset,
+   in video seconds. Drawing, zoom and markers belong to clip A. */
+const videoB = $('#videoB');
+const cmp = { on: false, id: null, name: '', url: null, w: 0, h: 0, fps: 30, duration: 0, offset: 0, mode: 'side', opacity: 0.5,
+  markers: [], timeScale: 1, pending: null, lastSeek: 0 };
+const bSnap = t => Math.min((Math.floor(t * cmp.fps + 1e-4) + 0.5) / cmp.fps, Math.max(0, cmp.duration - 0.001));
+function bTarget() { const t = (isPlaying() ? video.currentTime : logical) + cmp.offset; return { t: clamp(t, 0, cmp.duration), out: t < 0 || t > cmp.duration }; }
+function seekB(t) {
+  if (videoB.seeking && performance.now() - cmp.lastSeek < 600) { cmp.pending = t; return; }
+  cmp.pending = null; cmp.lastSeek = performance.now();
+  try { videoB.currentTime = t; } catch (e) {}
+}
+videoB.addEventListener('seeked', () => { if (cmp.pending != null) seekB(cmp.pending); });
+function syncB(force) {
+  if (!cmp.on) return;
+  const { t, out } = bTarget(), live = isPlaying() && !scrub.active && !inertia.active;
+  if (live && !out) {
+    if (videoB.paused) { videoB.playbackRate = video.playbackRate; videoB.play().catch(() => {}); }
+    else if (Math.abs(videoB.currentTime - t) > 0.12) seekB(t);
+  } else {
+    if (!videoB.paused) videoB.pause();
+    const st = bSnap(t);
+    if (force || Math.abs(videoB.currentTime - st) > 0.4 / cmp.fps) seekB(st);
+  }
+  $('#cmpTime').textContent = out ? (t <= 0 ? 'not started' : 'ended') : fmtTime(t);
+}
+function placeB() {
+  const on = cmp.on && clip;
+  videoB.hidden = !on; $('#cmpDiv').hidden = !(on && cmp.mode === 'side'); $('#cmpTag').hidden = !(on && cmp.mode === 'side');
+  stage.classList.toggle('cmp-side', !!(on && cmp.mode === 'side'));
+  document.body.classList.toggle('cmp-side', !!(on && cmp.mode === 'side'));
+  if (!on) return;
+  let R;
+  if (cmp.mode === 'side') {
+    const ax = Math.ceil(stageW / 2) + 1, aw = stageW - ax, s = Math.min(aw / cmp.w, stageH / cmp.h), w = cmp.w * s, h = cmp.h * s;
+    R = { x: ax + (aw - w) / 2, y: (stageH - h) / 2, w, h };
+    videoB.style.opacity = 1;
+    $('#cmpDiv').style.left = (stageW / 2) + 'px';
+    const tag = $('#cmpTag'); tag.style.left = (ax + 12) + 'px';
+  } else { R = videoRect(); videoB.style.opacity = cmp.opacity; }
+  videoB.style.width = R.w + 'px'; videoB.style.height = R.h + 'px';
+  videoB.style.transform = `translate3d(${R.x}px,${R.y}px,0)`;
+}
+function catchTimes(markers) {
+  const c = markers.filter(m => m.k === 'c').map(m => m.t);
+  if (c.length) return c;
+  const out = []; let lo = null;                     // fall back to the first blade of each seat-timed stroke
+  for (const m of markers) if (m.k === 's' && (lo === null || m.t - lo > 0.4)) { lo = m.t; out.push(m.t); }
+  return out;
+}
+function alignCatches(quiet) {
+  const a = catchTimes(state.markers), b = catchTimes(cmp.markers);
+  if (!a.length || !b.length) {
+    if (!quiet) toast(!a.length ? 'Mark a catch in this clip first.' : 'Clip B has no catch markers. Open it on its own and mark a catch, or use the arrows to line it up.');
+    return false;
+  }
+  const now = isPlaying() ? video.currentTime : logical, bNow = now + cmp.offset;
+  const ta = a.reduce((x, y) => Math.abs(y - now) < Math.abs(x - now) ? y : x);
+  const tb = b.reduce((x, y) => Math.abs(y - bNow) < Math.abs(x - bNow) ? y : x);
+  cmp.offset = tb - ta;
+  if (isPlaying()) video.pause();
+  setTime(timeOfFrame(frameOf(ta))); syncB(true);
+  if (!quiet) toast('Catches lined up');
+  return true;
+}
+function setCmpMode(m) {
+  cmp.mode = m;
+  for (const b of $$('#cmpMode button')) b.setAttribute('aria-pressed', String(b.dataset.v === m));
+  $('#cmpOpacity').hidden = m !== 'overlay';
+  view.zoom = 1; view.panX = view.panY = 0;
+  layout();
+}
+async function startCompare(blob, rec) {
+  closeCompare(true);
+  setBusy('Opening clip B…');
+  let url = null;
+  try {
+    url = await loadWithFallbacks(videoB, blob, () => setBusy('Trying another way to open clip B…'));
+    let d = videoB.duration; if (!isFinite(d)) d = await fixDuration(videoB);
+    if (!videoB.videoWidth || !(d > 0)) throw new Error('novideo');
+    Object.assign(cmp, { on: true, id: rec ? rec.id : null, name: rec ? rec.name : (stripExt(blob.name) || 'Clip B'), url,
+      w: videoB.videoWidth, h: videoB.videoHeight, duration: d, fps: rec && rec.fpsKnown ? rec.fps : clip.fps,
+      markers: rec ? sanitizeMarkers(rec.markers) : [], timeScale: rec && rec.timeScale || 1, offset: -(isPlaying() ? video.currentTime : logical), pending: null });
+  } catch (e) {
+    if (url) URL.revokeObjectURL(url); videoB.removeAttribute('src'); videoB.load(); setBusy(null);
+    toast('Clip B could not be opened in this browser.'); return;
+  }
+  setBusy(null);
+  if (isPlaying()) video.pause();
+  $('#cmpTag').textContent = 'B: ' + cmp.name;
+  $('#cmpBar').hidden = false; $('#cmpBtn').setAttribute('aria-pressed', 'true');
+  setCmpMode(cmp.mode);
+  if (!alignCatches(true)) syncB(true);
+  else toast('Lined up at the catch');
+}
+function closeCompare(silent) {
+  if (!cmp.on && !cmp.url) return;
+  cmp.on = false;
+  try { videoB.pause(); } catch (e) {}
+  videoB.removeAttribute('src'); videoB.load();
+  if (cmp.url) URL.revokeObjectURL(cmp.url);
+  cmp.url = null; cmp.pending = null;
+  $('#cmpBar').hidden = true; $('#cmpBtn').setAttribute('aria-pressed', 'false');
+  if (!silent && clip) { view.zoom = 1; view.panX = view.panY = 0; }
+  if (clip) layout(); else placeB();
+}
+async function openComparePicker() {
+  if (!clip) return;
+  if (cmp.on) { closeCompare(); return; }
+  const m = $('#cmpModal'), list = $('#cmpList');
+  let recs = [];
+  try { recs = (await LIB.list()).filter(r => r.id !== clip.id).sort((a, b) => (b.updated || 0) - (a.updated || 0)); } catch (e) {}
+  const urls = [];
+  list.replaceChildren(...recs.map(r => {
+    const b = document.createElement('button'); b.className = 'cmp-row';
+    const th = document.createElement('span'); th.className = 'th';
+    if (r.thumb) { const u = URL.createObjectURL(r.thumb); urls.push(u); th.style.backgroundImage = `url("${u}")`; }
+    const tx = document.createElement('span'); const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.name;
+    const mt = document.createElement('div'); mt.className = 'mt';
+    if (r.crew) { const c = document.createElement('span'); c.className = 'crewtag'; c.textContent = r.crew; mt.appendChild(c); }
+    const d = document.createElement('span'); d.textContent = fmtTime(r.duration).replace(/\.\d+$/, '') + (catchTimes(sanitizeMarkers(r.markers)).length ? ', catches marked' : ''); mt.appendChild(d);
+    tx.append(nm, mt); b.append(th, tx);
+    b.onclick = async () => { close(); const blob = await LIB.media(r.id).catch(() => null); if (blob) startCompare(blob, r); else toast('That clip is no longer stored on this iPad.'); };
+    return b;
+  }));
+  if (!recs.length) { const p = document.createElement('p'); p.className = 'sp-empty'; p.textContent = 'No other clips in your library yet. Choose one from Photos.'; list.replaceChildren(p); }
+  const close = () => { m.hidden = true; m._esc = null; for (const u of urls) URL.revokeObjectURL(u); };
+  $('#cmpCancel').onclick = close; m._esc = close; m.onclick = e => { if (e.target === m) close(); };
+  $('#cmpPhotos').onclick = () => { close(); $('#cmpInput').click(); };
+  m.hidden = false;
 }
 
 /* ------------------------------------------------- 8 filmstrip scrubber
@@ -1956,6 +2159,14 @@ $('#backBtn').addEventListener('click', () => leaveClip(false));
 $('#binBtn').addEventListener('click', () => leaveClip(true));
 $('#titleBtn').addEventListener('click', openDetails);
 $('#exportBtn').addEventListener('click', e => showPop($('#exportPop'), e.currentTarget, 'below'));
+$('#cmpBtn').addEventListener('click', openComparePicker);
+$('#cmpInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && clip) startCompare(f, null); });
+$('#cmpClose').addEventListener('click', () => closeCompare());
+$('#cmpAlign').addEventListener('click', () => alignCatches(false));
+$('#cmpPrev').addEventListener('click', () => { cmp.offset -= 1 / cmp.fps; if (isPlaying()) video.pause(); syncB(true); });
+$('#cmpNext').addEventListener('click', () => { cmp.offset += 1 / cmp.fps; if (isPlaying()) video.pause(); syncB(true); });
+for (const b of $$('#cmpMode button')) b.addEventListener('click', () => setCmpMode(b.dataset.v));
+$('#cmpOpacity').addEventListener('input', e => { cmp.opacity = Number(e.target.value); placeB(); });
 $('#mPng').addEventListener('click', () => { closePops(); exportPNG(); });
 $('#mVideo').addEventListener('click', () => { closePops(); exportVideo(); });
 $('#mSave').addEventListener('click', () => { closePops(); if (!state.strokes.length && !state.markers.length) toast('There are no drawings or markers to save yet.'); else saveAnnotations(); });
@@ -2077,7 +2288,8 @@ window.__usbc = {
   get clip() { return clip; }, get strokes() { return state.strokes; }, get view() { return { ...view }; },
   get time() { return isPlaying() ? video.currentTime : logical; }, get frame() { return clip ? frameOf(isPlaying() ? video.currentTime : logical) : 0; },
   get playing() { return isPlaying(); }, get thumbs() { return strip.thumbs.filter(Boolean).length + '/' + strip.n; },
-  get markers() { return state.markers; }, strokeStats, seatClusters, videoRect, angleDegrees, openFile, saveNow, LIB
+  get markers() { return state.markers; }, strokeStats, seatClusters,
+  get cmp() { return { on: cmp.on, mode: cmp.offset !== undefined ? cmp.mode : '', offset: cmp.offset, bTime: videoB.currentTime, bPaused: videoB.paused, name: cmp.name }; }, videoRect, angleDegrees, openFile, saveNow, LIB
 };
 })();
 </script>
